@@ -1,0 +1,2176 @@
+sample_id,source,language,is_vuln_label,cwe_family,target_json,code_head,label_correct,cwe_correct,root_cause_ok,notes
+cvefixes_186312385902325,CVEfixes,C,1,CWE-476,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-476"", ""severity"": ""HIGH"", ""vulnerable_lines"": [4], ""root_cause"": ""CWE-476 (NULL Pointer Dereference): NULL Pointer Dereference in GitHub repository gpac/gpac prior to 2.2.2. Relevant calls: gf_realloc@L11, memcpy@L14.""}","static GF_Err xml_sax_append_string(GF_SAXParser *parser, char *string)
+{
+	u32 size = parser->line_size;
+	u32 nl_size = (u32) strlen(string);
+
+	if (!nl_size) return GF_OK;
+
+	if ( (parser->alloc_size < size+nl_size+1)
+	        /*		|| (parser->alloc_size / 2 ) > size+nl_size+1 */
+	   )
+	{
+		parser->alloc_size = size+nl_size+1;
+		parser->alloc_size = 3 * parser->alloc_size / 2;
+		parser->buffer = (char*)gf_realloc(parser->buffer, sizeof(char) * parser->alloc_size);
+		if (!parser->buffer ) return GF_OUT_OF_MEM;
+	}
+	memcpy(parser->buffer+size, string, sizeof(char)*nl_size);
+	parser->buffer[size+nl_size] = 0;
+	parser->line_size = size+nl_size;
+	return GF_OK;
+}",,,,
+cvefixes_121221800869111,CVEfixes,C,1,CWE-416,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-416"", ""severity"": ""MEDIUM"", ""vulnerable_lines"": [18], ""root_cause"": ""CWE-416 (Use After Free / Double Free): A resource is used after it was freed or is freed more than once.""}","int __close_fd_get_file(unsigned int fd, struct file **res)
+{
+	struct files_struct *files = current->files;
+	struct file *file;
+	struct fdtable *fdt;
+
+	spin_lock(&files->file_lock);
+	fdt = files_fdtable(files);
+	if (fd >= fdt->max_fds)
+		goto out_unlock;
+	file = fdt->fd[fd];
+	if (!file)
+		goto out_unlock;
+	rcu_assign_pointer(fdt->fd[fd], NULL);
+	__put_unused_fd(files, fd);
+	spin_unlock(&files->file_lock);
+	get_file(file);
+	*res = file;
+	return filp_close(file, files);
+
+out_unlock:
+	spin_unlock(&files->file_lock);
+	*res = NULL;
+	return -ENOENT;
+}",,,,
+cvefixes_248314048394392,CVEfixes,Python,1,CWE-502,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-502"", ""severity"": ""MEDIUM"", ""vulnerable_lines"": [14], ""root_cause"": ""CWE-502 (Unsafe Parsing / Request Handling): Untrusted data is deserialized, parsed or fetched in an unsafe way. Relevant calls: redirect@L14.""}","def join_in(request, topic_id):
+    # todo: replace by create_access()?
+    # This is for topic creators who left their own topics and want to join again
+    topic = get_object_or_404(
+        Topic,
+        pk=topic_id,
+        user=request.user,
+        category_id=settings.ST_TOPIC_PRIVATE_CATEGORY_PK)
+    form = TopicPrivateJoinForm(
+        topic=topic,
+        user=request.user,
+        data=post_data(request))
+    if is_post(request) and form.is_valid():
+        topic_private = form.save()
+        notify_access(user=form.get_user(), topic_private=topic_private)
+        return redirect(request.POST.get('next', topic.get_absolute_url()))
+    return render(
+        request=request,
+        template_name='spirit/topic/private/join.html',
+        context={
+            'topic': topic,
+            'form': form})",,,,
+cvefixes_278382185934624,CVEfixes,C,1,CWE-399,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-399"", ""severity"": ""HIGH"", ""vulnerable_lines"": [5], ""root_cause"": ""CWE-399 (Resource Management Errors): The package open62541/open62541 before 1.2.5, from 1.3-rc1 and before 1.3.1 are vulnerable to Denial of Service (DoS) due to a missing limitation on the number of received chunks - per single session or in total for all concurrent sessions.""}","setup_secureChannel(void) {
+    TestingPolicy(&dummyPolicy, dummyCertificate, &fCalled, &keySizes);
+    UA_SecureChannel_init(&testChannel, &UA_ConnectionConfig_default);
+    UA_SecureChannel_setSecurityPolicy(&testChannel, &dummyPolicy, &dummyCertificate);
+
+    testingConnection = createDummyConnection(65535, &sentData);
+    UA_Connection_attachSecureChannel(&testingConnection, &testChannel);
+    testChannel.connection = &testingConnection;
+
+    testChannel.state = UA_SECURECHANNELSTATE_OPEN;
+}",,,,
+cvefixes_269554840485451,CVEfixes,C,1,CWE-190,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-190"", ""severity"": ""CRITICAL"", ""vulnerable_lines"": [2], ""root_cause"": ""CWE-190 (Numeric Errors): An arithmetic operation on a size, count or index can overflow, wrap around or divide by zero.""}","void fb_rand(fb_t a) {
+	int bits, digits;
+
+	rand_bytes((uint8_t *)a, RLC_FB_DIGS * sizeof(dig_t));
+
+	RLC_RIP(bits, digits, RLC_FB_BITS);
+	if (bits > 0) {
+		dig_t mask = RLC_MASK(bits);
+		a[RLC_FB_DIGS - 1] &= mask;
+	}
+}",,,,
+cvefixes_43148104414143,CVEfixes,C,1,CWE-UNKNOWN,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-UNKNOWN"", ""severity"": ""HIGH"", ""vulnerable_lines"": [6, 7, 8, 10, 12], ""root_cause"": ""A security-relevant flaw exists in the control or data flow of this function.""}","static_inline bool unsafe_yyjson_num_equals(void *lhs, void *rhs) {
+    yyjson_val_uni *luni = &((yyjson_val *)lhs)->uni;
+    yyjson_val_uni *runi = &((yyjson_val *)rhs)->uni;
+    yyjson_subtype lt = unsafe_yyjson_get_subtype(lhs);
+    yyjson_subtype rt = unsafe_yyjson_get_subtype(rhs);
+    if (lt == rt)
+        return luni->u64 == runi->u64;
+    if (lt == YYJSON_SUBTYPE_SINT && rt == YYJSON_SUBTYPE_UINT)
+        return luni->i64 >= 0 && luni->u64 == runi->u64;
+    if (lt == YYJSON_SUBTYPE_UINT && rt == YYJSON_SUBTYPE_SINT)
+        return runi->i64 >= 0 && luni->u64 == runi->u64;
+    return false;
+}",,,,
+cvefixes_173688626396005,CVEfixes,Python,1,CWE-200,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-200"", ""severity"": ""MEDIUM"", ""vulnerable_lines"": [20], ""root_cause"": ""CWE-200 (Information Exposure): Since Requests 2.3.0, Requests has been leaking Proxy-Authorization VAR_2 to destination servers when redirected to an HTTPS endpoint.""}","def rebuild_proxies(self, prepared_request, proxies):
+        """"""This method re-evaluates the proxy configuration by considering the
+        environment variables. If we are redirected to a URL covered by
+        NO_PROXY, we strip the proxy configuration. Otherwise, we set missing
+        proxy keys for this URL (in case they were stripped by a previous
+        redirect).
+
+        This method also replaces the Proxy-Authorization header where
+        necessary.
+
+        :rtype: dict
+        """"""
+        headers = prepared_request.headers
+        scheme = urlparse(prepared_request.url).scheme
+        new_proxies = resolve_proxies(prepared_request, proxies, self.trust_env)
+
+        if ""Proxy-Authorization"" in headers:
+            del headers[""Proxy-Authorization""]
+
+        try:
+            username, password = get_auth_from_url(new_proxies[scheme])
+        except KeyError:
+            username, password = None, None
+
+        if username and password:
+            headers[""Proxy-Authorization""] = _basic_auth_str(username, password)
+
+        return new_proxies",,,,
+cvefixes_171973061523863,CVEfixes,C,1,CWE-190,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-190"", ""severity"": ""CRITICAL"", ""vulnerable_lines"": [1], ""root_cause"": ""CWE-190 (Numeric Errors): An arithmetic operation on a size, count or index can overflow, wrap around or divide by zero. Relevant calls: dv_copy@L14, bn_free@L20.""}","void fb_read_str(fb_t a, const char *str, int len, int radix) {
+	bn_t t;
+
+	bn_null(t);
+
+	if (!valid_radix(radix)) {
+		RLC_THROW(ERR_NO_VALID);
+	}
+
+	RLC_TRY {
+		bn_new(t);
+
+		bn_read_str(t, str, len, radix);
+
+		if (bn_bits(t) > RLC_FB_BITS) {
+			RLC_THROW(ERR_NO_BUFFER);
+		}
+
+		fb_zero(a);
+		dv_copy(a, t->dp, t->used);
+	}
+	RLC_CATCH_ANY {
+		RLC_THROW(ERR_CAUGHT);
+	}
+	RLC_FINALLY {
+		bn_free(t);
+	}
+}",,,,
+cvefixes_123231888455424,CVEfixes,C++,1,CWE-UNKNOWN,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-UNKNOWN"", ""severity"": ""CRITICAL"", ""vulnerable_lines"": [16], ""root_cause"": ""A security-relevant flaw exists in the control or data flow of this function. Relevant calls: calloc@L9, free@L27.""}","BOOL CEAnsi::ReportString(LPCWSTR asRet)
+{
+	if (!asRet || !*asRet)
+		return FALSE;
+	INPUT_RECORD ir[16] = {};
+	const size_t nLen = wcslen(asRet);
+	if (nLen > std::numeric_limits<DWORD>::max())
+		return false;
+	INPUT_RECORD* pir = (nLen <= static_cast<int>(countof(ir))) ? ir : static_cast<INPUT_RECORD*>(calloc(nLen, sizeof(INPUT_RECORD)));
+	if (!pir)
+		return FALSE;
+
+	INPUT_RECORD* p = pir;
+	LPCWSTR pc = asRet;
+	for (size_t i = 0; i < nLen; i++, p++, pc++)
+	{
+		const char ch = *pc >= 0x20 ? *pc : L' ';
+		p->EventType = KEY_EVENT;
+		p->Event.KeyEvent.bKeyDown = TRUE;
+		p->Event.KeyEvent.wRepeatCount = 1;
+		p->Event.KeyEvent.uChar.UnicodeChar = ch;
+	}
+
+	DumpKnownEscape(asRet, nLen, de_Report);
+
+	DWORD nWritten = 0;
+	// ReSharper disable once CppLocalVariableMayBeConst
+	HANDLE hIn = GetStdHandle(STD_INPUT_HANDLE);
+	const BOOL bSuccess = WriteConsoleInput(hIn, pir, static_cast<DWORD>(nLen), &nWritten) && (nWritten == nLen);
+
+	if (pir != ir)
+		free(pir);
+	return bSuccess;
+}",,,,
+cvefixes_165179803376669,CVEfixes,Python,1,CWE-OTHER,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-OTHER"", ""severity"": ""HIGH"", ""vulnerable_lines"": [6, 7], ""root_cause"": ""Improper Neutralization of Special Elements Used in a Template Engine in GitHub repository mlflow/mlflow prior to 2.9.2.""}","def to_html(self) -> str:
+        """"""
+        Returns a rendered HTML representing the content of the tab.
+
+        :return: a HTML string
+        """"""
+        import jinja2
+
+        j2_env = jinja2.Environment(loader=jinja2.BaseLoader()).from_string(self.template)
+        return j2_env.render({**self._context})",,,,
+cvefixes_128765266668433,CVEfixes,C,1,CWE-UNKNOWN,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-UNKNOWN"", ""severity"": ""HIGH"", ""vulnerable_lines"": [1, 5, 8, 9], ""root_cause"": ""A security-relevant flaw exists in the control or data flow of this function.""}","static int http_disable_trace(mk_request_t *request, void *data, const char *input_name, msgpack_packer *mp_pck)
+{
+    struct flb_hs *hs = data;
+    int toggled_on = 503;
+
+
+    toggled_on = disable_trace_input(hs, input_name);
+    if (toggled_on < 300) {
+        msgpack_pack_map(mp_pck, 1);
+        msgpack_pack_str_with_body(mp_pck, ""status"", strlen(""status""));
+        msgpack_pack_str_with_body(mp_pck, ""ok"", strlen(""ok""));
+        return 201;
+    }
+
+    return toggled_on;
+}",,,,
+diversevul_12480,DiverseVul,C,1,CWE-264,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-264"", ""severity"": ""MEDIUM"", ""vulnerable_lines"": [], ""root_cause"": ""CWE-264 (Access Control Errors): A permission, authentication or authorization check is missing or incorrect.""}","static int ptrace_attach(struct task_struct *task, long request,
+			 unsigned long addr,
+			 unsigned long flags)
+{
+	bool seize = (request == PTRACE_SEIZE);
+	int retval;
+
+	retval = -EIO;
+	if (seize) {
+		if (addr != 0)
+			goto out;
+		if (flags & ~(unsigned long)PTRACE_O_MASK)
+			goto out;
+		flags = PT_PTRACED | PT_SEIZED | (flags << PT_OPT_FLAG_SHIFT);
+	} else {
+		flags = PT_PTRACED;
+	}
+
+	audit_ptrace(task);
+
+	retval = -EPERM;
+	if (unlikely(task->flags & PF_KTHREAD))
+		goto out;
+	if (same_thread_group(task, current))
+		goto out;
+
+	/*
+	 * Protect exec's credential calculations against our interference;
+	 * SUID, SGID and LSM creds get determined differently
+	 * under ptrace.
+	 */
+	retval = -ERESTARTNOINTR;
+	if (mutex_lock_interruptible(&task->signal->cred_guard_mutex))
+		goto out;
+
+	task_lock(task);
+	retval = __ptrace_may_access(task, PTRACE_MODE_ATTACH_REALCREDS);
+	task_unlock(task);
+	if (retval)
+		goto unlock_creds;
+
+	write_lock_irq(&tasklist_lock);
+	retval = -EPERM;
+	if (unlikely(task->exit_state))
+		goto unlock_tasklist;
+	if (task->ptrace)
+		goto unlock_tasklist;
+
+	task->ptrace = flags;
+
+	ptrace_link(task, current);
+
+	/* SEIZE doesn't trap tracee on attach */
+	if (!seize)
+		send_sig_info(SIGSTOP, SEND_SIG_PRIV, task);
+
+	spin_lock(&task->sighand->siglock);
+
+	/*
+	 * If the task is already STOPPED, set JOBCTL_TRAP_STOP and
+	 * TRAPPING, and kick it so that it transits to TRACED.  TRAPPING
+	 * will be cleared if the child completes the transition or any
+	 * event which clears t",,,,
+cvefixes_269586896707215,CVEfixes,Python,1,CWE-OTHER,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-OTHER"", ""severity"": ""MEDIUM"", ""vulnerable_lines"": [32], ""root_cause"": ""A security-relevant flaw exists in the control or data flow of this function.""}","def handler_for(calldata_kwargs, default_kwargs):
+        calldata_args = sig.base_args + calldata_kwargs
+        # create a fake type so that get_element_ptr works
+        calldata_args_t = TupleT(list(arg.typ for arg in calldata_args))
+
+        abi_sig = sig.abi_signature_for_kwargs(calldata_kwargs)
+        method_id = _annotated_method_id(abi_sig)
+
+        calldata_kwargs_ofst = IRnode(
+            4, location=CALLDATA, typ=calldata_args_t, encoding=Encoding.ABI
+        )
+
+        # a sequence of statements to strictify kwargs into memory
+        ret = [""seq""]
+
+        # ensure calldata is at least of minimum length
+        args_abi_t = calldata_args_t.abi_type
+        calldata_min_size = args_abi_t.min_size() + 4
+        ret.append([""assert"", [""ge"", ""calldatasize"", calldata_min_size]])
+
+        # TODO optimize make_setter by using
+        # TupleT(list(arg.typ for arg in calldata_kwargs + default_kwargs))
+        # (must ensure memory area is contiguous)
+
+        n_base_args = len(sig.base_args)
+
+        for i, arg_meta in enumerate(calldata_kwargs):
+            k = n_base_args + i
+
+            dst = context.lookup_var(arg_meta.name).pos
+
+            lhs = IRnode(dst, location=MEMORY, typ=arg_meta.typ)
+
+            rhs = get_element_ptr(calldata_kwargs_ofst, k, array_bounds_check=False)
+
+            copy_arg = make_setter(lhs, rhs)
+            copy_arg.source_pos = getpos(arg_meta.ast_source)
+            ret.append(copy_arg)
+
+        for x in default_kwargs:
+            d",,,,
+cvefixes_265818138099270,CVEfixes,C,1,CWE-190,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-190"", ""severity"": ""CRITICAL"", ""vulnerable_lines"": [5], ""root_cause"": ""CWE-190 (Numeric Errors): An arithmetic operation on a size, count or index can overflow, wrap around or divide by zero. Relevant calls: ep_free@L34, bn_free@L35.""}","void ep_mul_dig(ep_t r, const ep_t p, dig_t k) {
+	ep_t t;
+	bn_t _k;
+	int8_t u, naf[RLC_DIG + 1];
+	int l;
+
+	ep_null(t);
+	bn_null(_k);
+
+	if (k == 0 || ep_is_infty(p)) {
+		ep_set_infty(r);
+		return;
+	}
+
+	RLC_TRY {
+		ep_new(t);
+		bn_new(_k);
+
+		bn_set_dig(_k, k);
+
+		l = RLC_DIG + 1;
+		bn_rec_naf(naf, &l, _k, 2);
+
+		ep_set_infty(t);
+		for (int i = l - 1; i >= 0; i--) {
+			ep_dbl(t, t);
+
+			u = naf[i];
+			if (u > 0) {
+				ep_add(t, t, p);
+			} else if (u < 0) {
+				ep_sub(t, t, p);
+			}
+		}
+
+		ep_norm(r, t);
+	}
+	RLC_CATCH_ANY {
+		RLC_THROW(ERR_CAUGHT);
+	}
+	RLC_FINALLY {
+		ep_free(t);
+		bn_free(_k);
+	}
+}",,,,
+cvefixes_131149166626105,CVEfixes,Python,1,CWE-22,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-22"", ""severity"": ""CRITICAL"", ""vulnerable_lines"": [13], ""root_cause"": ""CWE-22 (Path Traversal): The ganga-devs/ganga repository before 8.5.10 on GitHub allows absolute VAR_1 traversal because the Flask send_file function is used unsafely. Relevant calls: redirect@L12, join@L13.""}","def job_browse(job_id: int, path):
+    """"""
+    Browse directory of the job.
+    :param job_id: int
+    :param path: str
+    """"""
+
+    try:
+        # Query job information
+        job_info = query_internal_api(f""/internal/jobs/{job_id}"", ""get"")
+
+        # Base directory of the job
+        job_base_dir = os.path.dirname(os.path.dirname(job_info[""outputdir""]))
+
+    except Exception as err:
+        # Display error on the GUI
+        flash(str(err), ""danger"")
+        return redirect(url_for(""job_page"", job_id=job_id))
+
+    # Join the base and the requested path
+    abs_path = os.path.join(job_base_dir, path)
+
+    # URL path variable for going back
+    back_path = os.path.dirname(abs_path).replace(job_base_dir, """")
+
+    # If path doesn't exist
+    if not os.path.exists(abs_path):
+        flash(""Directory for this job does not exist."", ""warning"")
+        return redirect(url_for(""job_page"", job_id=job_id))
+
+    # Check if path is a file and send
+    if os.path.isfile(abs_path):
+        return send_file(abs_path)
+
+    files_info = []
+
+    # Show directory contents
+    files = os.listdir(abs_path)
+
+    # Store directory information
+    for file in files:
+        files_info.append({
+            ""file"": file,
+            ""directory"": os.path.isdir(os.path.join(abs_path, file))
+        })
+
+    return render_template('job_dir.html', title=f""Job {job_id} Directory"",
+                           job_id=job_id,
+                           abs_path=abs_path,
+                           files_info=f",,,,
+cvefixes_105635537737953,CVEfixes,C,1,CWE-190,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-190"", ""severity"": ""CRITICAL"", ""vulnerable_lines"": [1], ""root_cause"": ""CWE-190 (Numeric Errors): An arithmetic operation on a size, count or index can overflow, wrap around or divide by zero.""}","void ep2_read_bin(ep2_t a, const uint8_t *bin, int len) {
+	if (len == 1) {
+		if (bin[0] == 0) {
+			ep2_set_infty(a);
+			return;
+		} else {
+			RLC_THROW(ERR_NO_BUFFER);
+			return;
+		}
+	}
+
+	if (len != (2 * RLC_FP_BYTES + 1) && len != (4 * RLC_FP_BYTES + 1)) {
+		RLC_THROW(ERR_NO_BUFFER);
+		return;
+	}
+
+	a->coord = BASIC;
+	fp2_set_dig(a->z, 1);
+	fp2_read_bin(a->x, bin + 1, 2 * RLC_FP_BYTES);
+	if (len == 2 * RLC_FP_BYTES + 1) {
+		switch(bin[0]) {
+			case 2:
+				fp2_zero(a->y);
+				break;
+			case 3:
+				fp2_zero(a->y);
+				fp_set_bit(a->y[0], 0, 1);
+				fp_zero(a->y[1]);
+				break;
+			default:
+				RLC_THROW(ERR_NO_VALID);
+				break;
+		}
+		ep2_upk(a, a);
+	}
+
+	if (len == 4 * RLC_FP_BYTES + 1) {
+		if (bin[0] == 4) {
+			fp2_read_bin(a->y, bin + 2 * RLC_FP_BYTES + 1, 2 * RLC_FP_BYTES);
+		} else {
+			RLC_THROW(ERR_NO_VALID);
+			return;
+		}
+	}
+
+	if (!ep2_on_curve(a)) {
+		RLC_THROW(ERR_NO_VALID);
+	}
+}",,,,
+cvefixes_202221410751876,CVEfixes,Python,1,CWE-502,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-502"", ""severity"": ""CRITICAL"", ""vulnerable_lines"": [2, 8, 11, 12, 13], ""root_cause"": ""CWE-502 (Unsafe Parsing / Request Handling): Untrusted data is deserialized, parsed or fetched in an unsafe way.""}","def edit_book_comments(comments, book):
+    modif_date = False
+    if comments:
+        comments = clean_html(comments)
+    if len(book.comments):
+        if book.comments[0].text != comments:
+            book.comments[0].text = comments
+            modif_date = True
+    else:
+        if comments:
+            book.comments.append(db.Comments(text=comments, book=book.id))
+            modif_date = True
+    return modif_date",,,,
+cvefixes_89078431023908,CVEfixes,C,1,CWE-190,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-190"", ""severity"": ""CRITICAL"", ""vulnerable_lines"": [1], ""root_cause"": ""CWE-190 (Numeric Errors): An arithmetic operation on a size, count or index can overflow, wrap around or divide by zero.""}","int bn_bits(const bn_t a) {
+	int bits;
+
+	if (bn_is_zero(a)) {
+		return 0;
+	}
+
+	/* Bits in lower digits. */
+	bits = (a->used - 1) * RLC_DIG;
+
+	return bits + util_bits_dig(a->dp[a->used - 1]);
+}",,,,
+cvefixes_204163484232060,CVEfixes,C++,1,CWE-UNKNOWN,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-UNKNOWN"", ""severity"": ""HIGH"", ""vulnerable_lines"": [7], ""root_cause"": ""A security-relevant flaw exists in the control or data flow of this function. Relevant calls: cabi_malloc@L4, cabi_realloc@L7.""}","bool fastly_compute_at_edge_http_req_downstream_tls_client_hello(
+    fastly_world_list_u8_t *ret, fastly_compute_at_edge_types_error_t *err) {
+  auto default_size = 512;
+  ret->ptr = static_cast<uint8_t *>(cabi_malloc(default_size, 4));
+  auto status = fastly::req_downstream_tls_client_hello(ret->ptr, default_size, &ret->len);
+  if (status == FASTLY_COMPUTE_AT_EDGE_TYPES_ERROR_BUFFER_LEN) {
+    cabi_realloc(ret->ptr, default_size, 4, ret->len);
+    status = fastly::req_downstream_tls_client_hello(ret->ptr, ret->len, &ret->len);
+  }
+  return convert_result(status, err);
+}",,,,
+cvefixes_46149141781919,CVEfixes,C++,1,CWE-119,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-119"", ""severity"": ""HIGH"", ""vulnerable_lines"": [8], ""root_cause"": ""CWE-119 (Memory Bounds Errors): Memory is read or written outside the bounds of a buffer or array because a size or index is not validated.""}","CudaPlatform::GetUncachedExecutor(const StreamExecutorConfig& config) {
+  auto executor = std::make_unique<StreamExecutor>(
+      this, std::make_unique<GpuExecutor>(config.plugin_config),
+      config.ordinal);
+  auto init_status = executor->Init(config.device_options);
+  if (!init_status.ok()) {
+    return tsl::Status(
+        port::error::INTERNAL,
+        absl::StrFormat(
+            ""failed initializing StreamExecutor for CUDA device ordinal %d: %s"",
+            config.ordinal, init_status.ToString()));
+  }
+
+  return std::move(executor);
+}",,,,
+cvefixes_201482758758116,CVEfixes,C++,1,CWE-416,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-416"", ""severity"": ""HIGH"", ""vulnerable_lines"": [3, 4, 33], ""root_cause"": ""CWE-416 (Use After Free / Double Free): A resource is used after it was freed or is freed more than once.""}","void ConnectionManagerImpl::doEndStream(ActiveStream& stream) {
+  // The order of what happens in this routine is important and a little complicated. We first see
+  // if the stream needs to be reset. If it needs to be, this will end up invoking reset callbacks
+  // and then moving the stream to the deferred destruction list. If the stream has not been reset,
+  // we move it to the deferred deletion list here. Then, we potentially close the connection. This
+  // must be done after deleting the stream since the stream refers to the connection and must be
+  // deleted first.
+  bool reset_stream = false;
+  // If the response encoder is still associated with the stream, reset the stream. The exception
+  // here is when Envoy ""ends"" the stream by calling recreateStream at which point recreateStream
+  // explicitly nulls out response_encoder to avoid the downstream being notified of the
+  // Envoy-internal stream instance being ended.
+  if (stream.response_encoder_ != nullptr &&
+      (!stream.filter_manager_.remoteComplete() || !stream.state_.codec_saw_local_complete_)) {
+    // Indicate local is complete at this point so that if we reset during a continuation, we don't
+    // raise further data or trailers.
+    ENVOY_STREAM_LOG(debug, ""doEndStream() resetting stream"", stream);
+    // TODO(snowp): This call might not be necessary, try to clean up + remove setter function.
+    stream.filter_manager_.setLocalComplete();
+    stream.state_.codec_saw_local_complete_ = true;
+
+    // Per",,,,
+cvefixes_241264000768125,CVEfixes,C++,1,CWE-UNKNOWN,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-UNKNOWN"", ""severity"": ""HIGH"", ""vulnerable_lines"": [8], ""root_cause"": ""A security-relevant flaw exists in the control or data flow of this function. Relevant calls: cabi_malloc@L4, cabi_realloc@L8.""}","bool fastly_compute_at_edge_http_req_downstream_tls_protocol(
+    fastly_world_string_t *ret, fastly_compute_at_edge_types_error_t *err) {
+  auto default_size = 32;
+  ret->ptr = static_cast<uint8_t *>(cabi_malloc(default_size, 4));
+  auto status = fastly::req_downstream_tls_protocol(reinterpret_cast<char *>(ret->ptr),
+                                                    default_size, &ret->len);
+  if (status == FASTLY_COMPUTE_AT_EDGE_TYPES_ERROR_BUFFER_LEN) {
+    cabi_realloc(ret->ptr, default_size, 4, ret->len);
+    status = fastly::req_downstream_tls_protocol(reinterpret_cast<char *>(ret->ptr), ret->len,
+                                                 &ret->len);
+  }
+  return convert_result(status, err);
+}",,,,
+cvefixes_227855278503732,CVEfixes,C,1,CWE-UNKNOWN,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-UNKNOWN"", ""severity"": ""HIGH"", ""vulnerable_lines"": [6, 7, 14, 17, 18, 26, 28, 30], ""root_cause"": ""A security-relevant flaw exists in the control or data flow of this function. Relevant calls: snprintf@L13, snprintf@L18.""}","format_nstime_as_iso8601(gchar *buf, size_t buflen, const nstime_t *ns,
+    char *decimal_point, gboolean local, int precision)
+{
+	struct tm tm, *tmp;
+	gchar *ptr;
+	size_t buf_remaining;
+	int num_chars;
+
+	if (local)
+		tmp = ws_localtime_r(&ns->secs, &tm);
+	else
+		tmp = ws_gmtime_r(&ns->secs, &tm);
+	if (tmp == NULL) {
+		snprintf(buf, buflen, ""Not representable"");
+		return;
+	}
+	ptr = buf;
+	buf_remaining = buflen;
+	num_chars = snprintf(ptr, buf_remaining,
+	    ""%04d-%02d-%02d %02d:%02d:%02d"",
+	    tmp->tm_year + 1900,
+	    tmp->tm_mon + 1,
+	    tmp->tm_mday,
+	    tmp->tm_hour,
+	    tmp->tm_min,
+	    tmp->tm_sec);
+	if (num_chars < 0) {
+		/*
+		 * Not much else we can do.
+		 */
+		snprintf(buf, buflen, ""snprintf() failed"");
+		return;
+	}
+	if ((unsigned int)num_chars >= buf_remaining) {
+		/*
+		 * Either that got an error (num_chars < 0) or it
+		 * filled up or would have overflowed the buffer
+		 * (num_chars >= buf_remaining).
+		 * Nothing more we can do.
+		 */
+		return;
+	}
+	ptr += num_chars;
+	buf_remaining -= num_chars;
+
+	if (precision == 0) {
+		/*
+		 * Seconds precision, so no nanosecond.
+		 */
+		return;
+	}
+
+	/*
+	 * Append the fractional part.
+	 */
+	format_fractional_part_nsecs(ptr, buf_remaining, (guint32)ns->nsecs, decimal_point, precision);
+}",,,,
+cvefixes_2163675294507,CVEfixes,C++,1,CWE-22,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-22"", ""severity"": ""HIGH"", ""vulnerable_lines"": [9, 16], ""root_cause"": ""CWE-22 (Path Traversal): A file path built from external input is not restricted to the intended location.""}","UrlQuery::UrlQuery(const std::string& encoded_str) {
+  if (!encoded_str.empty()) {
+    // Split into key value pairs separated by '&'.
+    for (std::size_t i = 0; i != std::string::npos;) {
+      std::size_t j = encoded_str.find_first_of('&', i);
+
+      std::string kv;
+      if (j == std::string::npos) {
+        kv = encoded_str.substr(i);
+        i = std::string::npos;
+      } else {
+        kv = encoded_str.substr(i, j - i);
+        i = j + 1;
+      }
+
+      string_view key;
+      string_view value;
+      if (SplitKV(kv, '=', false, &key, &value)) {
+        parameters_.push_back({ DecodeUnsafe(key), DecodeUnsafe(value) });
+      }
+    }
+  }
+}",,,,
+cvefixes_183700377755950,CVEfixes,Python,1,CWE-502,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-502"", ""severity"": ""CRITICAL"", ""vulnerable_lines"": [41], ""root_cause"": ""CWE-502 (Unsafe Parsing / Request Handling): Untrusted data is deserialized, parsed or fetched in an unsafe way.""}","def create_app():
+    if sys.version_info < (3, 0):
+        log.info(
+            '*** Python2 is EOL since end of 2019, this version of Calibre-Web is no longer supporting Python2, please update your installation to Python3 ***')
+        print(
+            '*** Python2 is EOL since end of 2019, this version of Calibre-Web is no longer supporting Python2, please update your installation to Python3 ***')
+        web_server.stop(True)
+        sys.exit(5)
+    if not lxml_present:
+        log.info('*** ""lxml"" is needed for calibre-web to run. Please install it using pip: ""pip install lxml"" ***')
+        print('*** ""lxml"" is needed for calibre-web to run. Please install it using pip: ""pip install lxml"" ***')
+        web_server.stop(True)
+        sys.exit(6)
+    if not wtf_present:
+        log.info('*** ""flask-WTF"" is needed for calibre-web to run. Please install it using pip: ""pip install flask-WTF"" ***')
+        print('*** ""flask-WTF"" is needed for calibre-web to run. Please install it using pip: ""pip install flask-WTF"" ***')
+        web_server.stop(True)
+        sys.exit(7)
+    for res in dependency_check() + dependency_check(True):
+        log.info('*** ""{}"" version does not fit the requirements. Should: {}, Found: {}, please consider installing required version ***'
+            .format(res['name'],
+                 res['target'],
+                 res['found']))
+    app.wsgi_app = ReverseProxied(app.wsgi_app)
+
+    if os.environ.get('FLASK_DEBUG'):
+        cache_buster.init_cach",,,,
+diversevul_12505,DiverseVul,C,1,CWE-264,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-264"", ""severity"": ""MEDIUM"", ""vulnerable_lines"": [], ""root_cause"": ""CWE-264 (Access Control Errors): A permission, authentication or authorization check is missing or incorrect.""}","R_API bool r_anal_vtable_begin(RAnal *anal, RVTableContext *context) {
+	context->anal = anal;
+	context->abi = anal->cxxabi;
+	context->word_size = (ut8) (anal->config->bits / 8);
+	const bool is_arm = anal->cur->arch && r_str_startswith (anal->cur->arch, ""arm"");
+	if (is_arm && context->word_size < 4) {
+		context->word_size = 4;
+	}
+	const bool be = anal->config->big_endian;
+	switch (context->word_size) {
+	case 1:
+		context->read_addr = be? vtable_read_addr_be8 : vtable_read_addr_le8;
+		break;
+	case 2:
+		context->read_addr = be? vtable_read_addr_be16 : vtable_read_addr_le16;
+		break;
+	case 4:
+		context->read_addr = be? vtable_read_addr_be32 : vtable_read_addr_le32;
+		break;
+	case 8:
+		context->read_addr = be? vtable_read_addr_be64 : vtable_read_addr_le64;
+		break;
+	default:
+		return false;
+	}
+	return true;
+}",,,,
+cvefixes_83731805240219,CVEfixes,Python,1,CWE-UNKNOWN,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-UNKNOWN"", ""severity"": ""HIGH"", ""vulnerable_lines"": [7], ""root_cause"": ""A security-relevant flaw exists in the control or data flow of this function.""}","def nbext(dir, filename):
+    if not allowed():
+        abort(401)
+    for directory in server.nbextensions_directories:
+        file = directory / dir / filename
+        if file.exists():
+            return send_from_directory(directory / dir, filename)
+    return flask.Response(""not found"", status=404)",,,,
+cvefixes_80797480542001,CVEfixes,C,1,CWE-190,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-190"", ""severity"": ""CRITICAL"", ""vulnerable_lines"": [1], ""root_cause"": ""CWE-190 (Numeric Errors): An arithmetic operation on a size, count or index can overflow, wrap around or divide by zero.""}","void bn_write_raw(dig_t *raw, int len, const bn_t a) {
+	int i, size;
+
+	size = a->used;
+
+	if (len < size) {
+		RLC_THROW(ERR_NO_BUFFER);
+		return;
+	}
+
+	for (i = 0; i < size; i++) {
+		raw[i] = a->dp[i];
+	}
+	for (; i < len; i++) {
+		raw[i] = 0;
+	}
+}",,,,
+cvefixes_180437105934371,CVEfixes,Python,1,CWE-22,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-22"", ""severity"": ""CRITICAL"", ""vulnerable_lines"": [5], ""root_cause"": ""CWE-22 (Path Traversal): A file path built from external input is not restricted to the intended location. Relevant calls: join@L5.""}","def get_absolute_path(path):
+        import os
+        script_dir = os.path.dirname(__file__)  # <-- absolute dir the script is in
+        rel_path = path
+        abs_file_path = os.path.join(script_dir, rel_path)
+        return abs_file_path",,,,
+cvefixes_249299252899106,CVEfixes,Python,1,CWE-264,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-264"", ""severity"": ""MEDIUM"", ""vulnerable_lines"": [12, 13], ""root_cause"": ""CWE-264 (Access Control Errors): Starting in version 8.21.0 and prior to version 23.5.2, an authenticated user can download a debug or artifact bundle from arbitrary organizations and projects with a known bundle ID.""}","def download(self, debug_file_id, project):
+        rate_limited = ratelimits.is_limited(
+            project=project,
+            key=f""rl:DSymFilesEndpoint:download:{debug_file_id}:{project.id}"",
+            limit=10,
+        )
+        if rate_limited:
+            logger.info(
+                ""notification.rate_limited"",
+                extra={""project_id"": project.id, ""project_debug_file_id"": debug_file_id},
+            )
+            return HttpResponse({""Too many download requests""}, status=403)
+
+        debug_file = ProjectDebugFile.objects.filter(id=debug_file_id).first()
+
+        if debug_file is None:
+            raise Http404
+
+        try:
+            fp = debug_file.file.getfile()
+            response = StreamingHttpResponse(
+                iter(lambda: fp.read(4096), b""""), content_type=""application/octet-stream""
+            )
+            response[""Content-Length""] = debug_file.file.size
+            response[""Content-Disposition""] = 'attachment; filename=""{}{}""'.format(
+                posixpath.basename(debug_file.debug_id),
+                debug_file.file_extension,
+            )
+            return response
+        except OSError:
+            raise Http404",,,,
+cvefixes_48697790671889,CVEfixes,Python,1,CWE-OTHER,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-OTHER"", ""severity"": ""CRITICAL"", ""vulnerable_lines"": [3], ""root_cause"": ""A security-relevant flaw exists in the control or data flow of this function.""}","def setUp(self):
+        super().setUp()
+        # Add test user
+        UserObject.add_user('test', 'test123')
+        self._login('test', 'test123')",,,,
+cvefixes_81335124761445,CVEfixes,C++,1,CWE-UNKNOWN,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-UNKNOWN"", ""severity"": ""HIGH"", ""vulnerable_lines"": [7], ""root_cause"": ""A security-relevant flaw exists in the control or data flow of this function. Relevant calls: cabi_malloc@L4, cabi_realloc@L7.""}","bool fastly_compute_at_edge_http_req_downstream_tls_ja3_md5(
+    fastly_world_list_u8_t *ret, fastly_compute_at_edge_types_error_t *err) {
+  auto default_size = 16;
+  ret->ptr = static_cast<uint8_t *>(cabi_malloc(default_size, 4));
+  auto status = fastly::req_downstream_tls_ja3_md5(ret->ptr, &ret->len);
+  if (status == FASTLY_COMPUTE_AT_EDGE_TYPES_ERROR_BUFFER_LEN) {
+    cabi_realloc(ret->ptr, default_size, 4, ret->len);
+    status = fastly::req_downstream_tls_ja3_md5(ret->ptr, &ret->len);
+  }
+  return convert_result(status, err);
+}",,,,
+cvefixes_38164015756082,CVEfixes,Python,1,CWE-74,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-74"", ""severity"": ""HIGH"", ""vulnerable_lines"": [1, 2, 3, 4, 5, 6, 7, 8], ""root_cause"": ""CWE-74 (Injection): Untrusted input is placed into a command, query, script or markup without neutralization.""}","def testInputParserPythonExpression(self):
+    x1 = np.ones([2, 10])
+    x2 = np.array([[1], [2], [3]])
+    x3 = np.mgrid[0:5, 0:5]
+    x4 = [[3], [4]]
+    input_expr_str = ('x1=np.ones([2,10]);x2=np.array([[1],[2],[3]]);'
+                      'x3=np.mgrid[0:5,0:5];x4=[[3],[4]]')
+    feed_dict = saved_model_cli.load_inputs_from_input_arg_string(
+        '', input_expr_str, '')
+    self.assertTrue(np.all(feed_dict['x1'] == x1))
+    self.assertTrue(np.all(feed_dict['x2'] == x2))
+    self.assertTrue(np.all(feed_dict['x3'] == x3))
+    self.assertTrue(np.all(feed_dict['x4'] == x4))",,,,
+cvefixes_67015058847923,CVEfixes,Python,1,CWE-74,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-74"", ""severity"": ""HIGH"", ""vulnerable_lines"": [2, 4, 5, 6, 11, 12, 13], ""root_cause"": ""CWE-74 (Injection): Untrusted input is placed into a command, query, script or markup without neutralization.""}","def replaceable_planet_express_zip(
+        self,
+        replaceable_planet_express_config,
+        planet_express_dataset,
+        planet_express_functions,
+        planet_express_icon,
+    ) -> BytesIO:
+        return create_zip_file(
+            {
+                ""config.yml"": replaceable_planet_express_config,
+                ""dataset.yml"": planet_express_dataset,
+                ""icon.svg"": planet_express_icon,
+                ""functions.py"": planet_express_functions,
+            }
+        )",,,,
+cvefixes_73052450932567,CVEfixes,Python,1,CWE-20,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-20"", ""severity"": ""HIGH"", ""vulnerable_lines"": [19, 22], ""root_cause"": ""CWE-20 (Improper Input Validation): Externally supplied input is used without sufficient validation.""}","def set(self, name, value, force=False):
+        """"""Set a form element identified by ``name`` to a specified ``value``.
+        The type of element (input, textarea, select, ...) does not
+        need to be given; it is inferred by the following methods:
+        :func:`~Form.set_checkbox`,
+        :func:`~Form.set_radio`,
+        :func:`~Form.set_input`,
+        :func:`~Form.set_textarea`,
+        :func:`~Form.set_select`.
+        If none of these methods find a matching element, then if ``force``
+        is True, a new element (``<input type=""text"" ...>``) will be
+        added using :func:`~Form.new_control`.
+
+        Example: filling-in a login/password form with EULA checkbox
+
+        .. code-block:: python
+
+            form.set(""login"", username)
+            form.set(""password"", password)
+            form.set(""eula-checkbox"", True)
+
+        Example: uploading a file through a ``<input type=""file""
+        name=""tagname"">`` field (provide the path to the local file,
+        and its content will be uploaded):
+
+        .. code-block:: python
+
+            form.set(""tagname"", path_to_local_file)
+
+        """"""
+        for func in (""checkbox"", ""radio"", ""input"", ""textarea"", ""select""):
+            try:
+                getattr(self, ""set_"" + func)({name: value})
+                return
+            except InvalidFormMethod:
+                pass
+        if force:
+            self.new_control('text', name, value=value)
+            return
+        raise LinkNotFoundError(""No valid element",,,,
+cvefixes_155610223850700,CVEfixes,Python,1,CWE-502,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-502"", ""severity"": ""HIGH"", ""vulnerable_lines"": [16], ""root_cause"": ""CWE-502 (Unsafe Parsing / Request Handling): A malicious actor could send a specially crafted SVG file that allows them to perform a server-side request forgery or denial of service.""}","def convert(cls, bytestring=None, *, file_obj=None, url=None, dpi=96,
+                parent_width=None, parent_height=None, scale=1, unsafe=False,
+                background_color=None, negate_colors=False,
+                invert_images=False, write_to=None, output_width=None,
+                output_height=None, **kwargs):
+        """"""Convert an SVG document to the format for this class.
+
+        Specify the input by passing one of these:
+
+        :param bytestring: The SVG source as a byte-string.
+        :param file_obj: A file-like object.
+        :param url: A filename.
+
+        Give some options:
+
+        :param dpi: The ratio between 1 inch and 1 pixel.
+        :param parent_width: The width of the parent container in pixels.
+        :param parent_height: The height of the parent container in pixels.
+        :param scale: The ouptut scaling factor.
+        :param unsafe: A boolean allowing XML entities and very large files
+                       (WARNING: vulnerable to XXE attacks and various DoS).
+
+        Specifiy the output with:
+
+        :param write_to: The filename of file-like object where to write the
+                         output. If None or not provided, return a byte string.
+
+        Only ``bytestring`` can be passed as a positional argument, other
+        parameters are keyword-only.
+
+        """"""
+        tree = Tree(
+            bytestring=bytestring, file_obj=file_obj, url=url, unsafe=unsafe,
+            **kwargs)
+        output = write_to or io.BytesIO()",,,,
+cvefixes_72177249943721,CVEfixes,Python,1,CWE-502,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-502"", ""severity"": ""MEDIUM"", ""vulnerable_lines"": [1, 2, 3, 6], ""root_cause"": ""CWE-502 (Unsafe Parsing / Request Handling): Untrusted data is deserialized, parsed or fetched in an unsafe way.""}","def move_files_to_cache(data: Any, block: Component, postprocess: bool = False):
+    """"""Move files to cache and replace the file path with the cache path.
+
+    Runs after .postprocess(), after .process_example(), and before .preprocess().
+
+    Args:
+        data: The input or output data for a component. Can be a dictionary or a dataclass
+        block: The component
+        postprocess: Whether its running from postprocessing
+    """"""
+
+    def _move_to_cache(d: dict):
+        payload = FileData(**d)
+        # If the gradio app developer is returning a URL from
+        # postprocess, it means the component can display a URL
+        # without it being served from the gradio server
+        # This makes it so that the URL is not downloaded and speeds up event processing
+        if payload.url and postprocess:
+            temp_file_path = payload.url
+        else:
+            temp_file_path = move_resource_to_block_cache(payload.path, block)
+        assert temp_file_path is not None
+        payload.path = temp_file_path
+        return payload.model_dump()
+
+    if isinstance(data, (GradioRootModel, GradioModel)):
+        data = data.model_dump()
+
+    return client_utils.traverse(data, _move_to_cache, client_utils.is_file_obj)",,,,
+diversevul_15223,DiverseVul,C,1,CWE-416,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-416"", ""severity"": ""MEDIUM"", ""vulnerable_lines"": [], ""root_cause"": ""CWE-416 (Use After Free / Double Free): A resource is used after it was freed or is freed more than once.""}","njs_promise_perform_all_settled_handler(njs_vm_t *vm, njs_iterator_args_t *args,
+    njs_value_t *value, int64_t index)
+{
+    njs_int_t                    ret;
+    njs_array_t                  *array;
+    njs_value_t                  arguments[2], next;
+    njs_function_t               *on_fulfilled, *on_rejected;
+    njs_promise_capability_t     *capability;
+    njs_promise_all_context_t    *context;
+    njs_promise_iterator_args_t  *pargs;
+
+    pargs = (njs_promise_iterator_args_t *) args;
+
+    capability = pargs->capability;
+
+    array = args->data;
+    njs_set_undefined(&array->start[index]);
+
+    ret = njs_function_call(vm, pargs->function, pargs->constructor, value,
+                            1, &next);
+    if (njs_slow_path(ret == NJS_ERROR)) {
+        return ret;
+    }
+
+    on_fulfilled = njs_promise_create_function(vm,
+                                            sizeof(njs_promise_all_context_t));
+    if (njs_slow_path(on_fulfilled == NULL)) {
+        return NJS_ERROR;
+    }
+
+    context = on_fulfilled->context;
+
+    context->already_called = 0;
+    context->index = (uint32_t) index;
+    context->values = pargs->args.data;
+    context->capability = capability;
+    context->remaining_elements = pargs->remaining;
+
+    on_rejected = njs_promise_create_function(vm, 0);
+    if (njs_slow_path(on_rejected == NULL)) {
+        return NJS_ERROR;
+    }
+
+    on_fulfilled->u.native = njs_promise_all_settled_element_functions;
+    on_rejected->u.native = njs_promise_all_settled_e",,,,
+cvefixes_235793365773997,CVEfixes,Python,1,CWE-200,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-200"", ""severity"": ""LOW"", ""vulnerable_lines"": [16, 17, 18, 20], ""root_cause"": ""CWE-200 (Information Exposure): Sensitive information can be exposed to a party that should not see it.""}","def delete(self, item: Model, raise_exception: bool = False) -> bool:
+        try:
+            self._delete_files(item)
+            self.session.delete(item)
+            self.session.commit()
+            self.message = (as_unicode(self.delete_row_message), ""success"")
+            return True
+        except IntegrityError as e:
+            self.message = (as_unicode(self.delete_integrity_error_message), ""warning"")
+            log.warning(LOGMSG_WAR_DBI_DEL_INTEGRITY.format(str(e)))
+            self.session.rollback()
+            if raise_exception:
+                raise e
+            return False
+        except Exception as e:
+            self.message = (
+                as_unicode(self.general_error_message + "" "" + str(sys.exc_info()[0])),
+                ""danger"",
+            )
+            log.exception(LOGMSG_ERR_DBI_DEL_GENERIC.format(str(e)))
+            self.session.rollback()
+            if raise_exception:
+                raise e
+            return False",,,,
+cvefixes_28547171018679,CVEfixes,C,1,CWE-190,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-190"", ""severity"": ""CRITICAL"", ""vulnerable_lines"": [1], ""root_cause"": ""CWE-190 (Numeric Errors): An arithmetic operation on a size, count or index can overflow, wrap around or divide by zero. Relevant calls: bn_copy@L20, bn_free@L29.""}","int bn_size_str(const bn_t a, int radix) {
+	int digits = 0;
+	bn_t t;
+
+	bn_null(t);
+
+	/* Check the radix. */
+	if (radix < 2 || radix > 64) {
+		RLC_THROW(ERR_NO_VALID);
+		return 0;
+	}
+
+	if (bn_is_zero(a)) {
+		return 2;
+	}
+
+	/* Binary case requires the bits, a sign and the null terminator. */
+	if (radix == 2) {
+		return bn_bits(a) + (a->sign == RLC_NEG ? 1 : 0) + 1;
+	}
+
+	if (a->sign == RLC_NEG) {
+		digits++;
+	}
+
+	RLC_TRY {
+		bn_new(t);
+		bn_copy(t, a);
+
+		t->sign = RLC_POS;
+
+		while (!bn_is_zero(t)) {
+			bn_div_dig(t, t, (dig_t)radix);
+			digits++;
+		}
+	} RLC_CATCH_ANY {
+		RLC_THROW(ERR_CAUGHT);
+	} RLC_FINALLY {
+		bn_free(t);
+	}
+
+	return digits + 1;
+}",,,,
+cvefixes_17954375699247,CVEfixes,C++,1,CWE-UNKNOWN,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-UNKNOWN"", ""severity"": ""MEDIUM"", ""vulnerable_lines"": [4], ""root_cause"": ""Qt Network incorrectly parses the strict-transport-security (HSTS) VAR_2, allowing unencrypted connections to be established, even when explicitly prohibited by the server.""}","bool QHstsHeaderParser::parse(const QList<QPair<QByteArray, QByteArray>> &headers)
+{
+    for (const auto &h : headers) {
+        // We use '==' since header name was already 'trimmed' for us:
+        if (h.first == ""Strict-Transport-Security"") {
+            header = h.second;
+            // RFC6797, 8.1:
+            //
+            //  The UA MUST ignore any STS header fields not conforming to the
+            // grammar specified in Section 6.1 (""Strict-Transport-Security HTTP
+            // Response Header Field"").
+            //
+            // If a UA receives more than one STS header field in an HTTP
+            // response message over secure transport, then the UA MUST process
+            // only the first such header field.
+            //
+            // We read this as: ignore all invalid headers and take the first valid:
+            if (parseSTSHeader() && maxAgeFound) {
+                expiry = QDateTime::currentDateTimeUtc().addSecs(maxAge);
+                return true;
+            }
+        }
+    }
+
+    // In case it was set by a syntactically correct header (but without
+    // REQUIRED max-age directive):
+    subDomainsFound = false;
+
+    return false;
+}",,,,
+cvefixes_166421597469640,CVEfixes,C,1,CWE-UNKNOWN,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-UNKNOWN"", ""severity"": ""HIGH"", ""vulnerable_lines"": [11], ""root_cause"": ""FreeRDP based clients prior to version 3.5.1 are vulnerable to out-of-bounds read. The string is only used to compare against the redirection server certificate. Relevant calls: redirection_free_data@L14, calloc@L16.""}","static BOOL rdp_redirection_read_base64_wchar(UINT32 flag, wStream* s, UINT32* pLength,
+                                              BYTE** pData)
+{
+	BOOL rc = FALSE;
+	char buffer[64] = { 0 };
+	const BYTE* ptr = NULL;
+
+	if (!rdp_redirection_get_data(s, pLength, &ptr))
+		return FALSE;
+	const WCHAR* wchar = (const WCHAR*)ptr;
+
+	size_t utf8_len = 0;
+	char* utf8 = ConvertWCharNToUtf8Alloc(wchar, *pLength, &utf8_len);
+	if (!utf8)
+		goto fail;
+
+	redirection_free_data(pData, NULL);
+
+	utf8_len = strnlen(utf8, utf8_len);
+	*pData = calloc(utf8_len, sizeof(BYTE));
+	if (!*pData)
+		goto fail;
+
+	size_t rlen = utf8_len;
+	size_t wpos = 0;
+	char* tok = strtok(utf8, ""\r\n"");
+	while (tok)
+	{
+		const size_t len = strnlen(tok, rlen);
+		rlen -= len;
+
+		size_t bplen = 0;
+		BYTE* bptr = NULL;
+		crypto_base64_decode(tok, len, &bptr, &bplen);
+		if (!bptr)
+			goto fail;
+		memcpy(&(*pData)[wpos], bptr, bplen);
+		wpos += bplen;
+		free(bptr);
+
+		tok = strtok(NULL, ""\r\n"");
+	}
+	*pLength = wpos;
+
+	WLog_DBG(TAG, ""%s:"", rdp_redirection_flags_to_string(flag, buffer, sizeof(buffer)));
+
+	rc = TRUE;
+fail:
+	if (!rc)
+		WLog_ERR(TAG, ""failed to read base64 data"");
+	free(utf8);
+	return rc;
+}",,,,
+cvefixes_91036774369782,CVEfixes,Python,1,CWE-264,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-264"", ""severity"": ""CRITICAL"", ""vulnerable_lines"": [1, 2, 3, 4, 5, 6, 7, 8], ""root_cause"": ""CWE-264 (Access Control Errors): A permission, authentication or authorization check is missing or incorrect. Relevant calls: join@L13, join@L16.""}","def __init__(self, user_root, path, encoding):
+        if isinstance(user_root, str):
+            user_root = os.fsencode(user_root)
+        if isinstance(path, str):
+            path = os.fsencode(path)
+        assert isinstance(user_root, bytes)
+        assert isinstance(path, bytes)
+        assert encoding
+        self._encoding = encodings.search_function(encoding)
+        assert self._encoding
+        self.path = path.strip(b""/"")
+        if self.path:
+            self.full_path = os.path.normpath(os.path.join(user_root, self.path))
+        else:
+            self.full_path = os.path.normpath(user_root)
+
+        # The location of rdiff-backup-data directory.
+        self._data_path = os.path.join(self.full_path, RDIFF_BACKUP_DATA)
+        assert isinstance(self._data_path, bytes)
+        self._increment_path = os.path.join(self._data_path, INCREMENTS)
+        self.current_mirror = MetadataDict(self, CurrentMirrorEntry)
+        self.error_log = MetadataDict(self, LogEntry)
+        self.mirror_metadata = MetadataDict(self, MirrorMetadataEntry)
+        self.file_statistics = MetadataDict(self, FileStatisticsEntry)
+        self.session_statistics = MetadataDict(self, SessionStatisticsEntry)",,,,
+diversevul_12446,DiverseVul,C,1,CWE-OTHER,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-OTHER"", ""severity"": ""MEDIUM"", ""vulnerable_lines"": [], ""root_cause"": ""A security-relevant flaw exists in the control or data flow of this function.""}","static SQInteger thread_call(HSQUIRRELVM v)
+{
+    SQObjectPtr o = stack_get(v,1);
+    if(sq_type(o) == OT_THREAD) {
+        SQInteger nparams = sq_gettop(v);
+        _thread(o)->Push(_thread(o)->_roottable);
+        for(SQInteger i = 2; i<(nparams+1); i++)
+            sq_move(_thread(o),v,i);
+        if(SQ_SUCCEEDED(sq_call(_thread(o),nparams,SQTrue,SQTrue))) {
+            sq_move(v,_thread(o),-1);
+            sq_pop(_thread(o),1);
+            return 1;
+        }
+        v->_lasterror = _thread(o)->_lasterror;
+        return SQ_ERROR;
+    }
+    return sq_throwerror(v,_SC(""wrong parameter""));
+}",,,,
+cvefixes_279983992977494,CVEfixes,C,1,CWE-190,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-190"", ""severity"": ""CRITICAL"", ""vulnerable_lines"": [1], ""root_cause"": ""CWE-190 (Numeric Errors): An arithmetic operation on a size, count or index can overflow, wrap around or divide by zero. Relevant calls: g1_free@L14.""}","int cp_bls_sig(g1_t s, const uint8_t *msg, int len, const bn_t d) {
+	g1_t p;
+	int result = RLC_OK;
+
+	g1_null(p);
+
+	RLC_TRY {
+		g1_new(p);
+		g1_map(p, msg, len);
+		g1_mul_key(s, p, d);
+	}
+	RLC_CATCH_ANY {
+		result = RLC_ERR;
+	}
+	RLC_FINALLY {
+		g1_free(p);
+	}
+	return result;
+}",,,,
+cvefixes_12626094654573,CVEfixes,C,1,CWE-119,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-119"", ""severity"": ""HIGH"", ""vulnerable_lines"": [20, 36], ""root_cause"": ""CWE-119 (Memory Bounds Errors): Memory is read or written outside the bounds of a buffer or array because a size or index is not validated.""}","void luaV_concat (lua_State *L, int total) {
+  if (total == 1)
+    return;  /* ""all"" values already concatenated */
+  do {
+    StkId top = L->top;
+    int n = 2;  /* number of elements handled in this pass (at least 2) */
+    if (!(ttisstring(s2v(top - 2)) || cvt2str(s2v(top - 2))) ||
+        !tostring(L, s2v(top - 1)))
+      luaT_tryconcatTM(L);
+    else if (isemptystr(s2v(top - 1)))  /* second operand is empty? */
+      cast_void(tostring(L, s2v(top - 2)));  /* result is first operand */
+    else if (isemptystr(s2v(top - 2))) {  /* first operand is empty string? */
+      setobjs2s(L, top - 2, top - 1);  /* result is second op. */
+    }
+    else {
+      /* at least two non-empty string values; get as many as possible */
+      size_t tl = vslen(s2v(top - 1));
+      TString *ts;
+      /* collect total length and number of strings */
+      for (n = 1; n < total && tostring(L, s2v(top - n - 1)); n++) {
+        size_t l = vslen(s2v(top - n - 1));
+        if (l_unlikely(l >= (MAX_SIZE/sizeof(char)) - tl))
+          luaG_runerror(L, ""string length overflow"");
+        tl += l;
+      }
+      if (tl <= LUAI_MAXSHORTLEN) {  /* is result a short string? */
+        char buff[LUAI_MAXSHORTLEN];
+        copy2buff(top, n, buff);  /* copy strings to buffer */
+        ts = luaS_newlstr(L, buff, tl);
+      }
+      else {  /* long string; copy strings directly to final result */
+        ts = luaS_createlngstrobj(L, tl);
+        copy2buff(top, n, getstr(ts));
+      }
+      setsvalue2s(L, top - n",,,,
+diversevul_12412,DiverseVul,C,1,CWE-416,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-416"", ""severity"": ""MEDIUM"", ""vulnerable_lines"": [], ""root_cause"": ""CWE-416 (Use After Free / Double Free): A resource is used after it was freed or is freed more than once.""}","bool poll_only)
+	__must_hold(&ctx->completion_lock)
+{
+	struct hlist_head *list;
+	struct io_kiocb *req;
+
+	list = &ctx->cancel_hash[hash_long(sqe_addr, ctx->cancel_hash_bits)];
+	hlist_for_each_entry(req, list, hash_node) {
+		if (sqe_addr != req->user_data)
+			continue;
+		if (poll_only && req->opcode != IORING_OP_POLL_ADD)
+			continue;
+		return req;
+	}
+	return NULL;",,,,
+cvefixes_157117908483128,CVEfixes,C,1,CWE-74,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-74"", ""severity"": ""LOW"", ""vulnerable_lines"": [], ""root_cause"": ""CWE-74 (Injection): In Shadow 4.13, it is possible to inject control characters into fields provided to the SUID program chfn (change finger).""}","int valid_field (const char *field, const char *illegal)
+{
+	const char *cp;
+	int err = 0;
+
+	if (NULL == field) {
+		return -1;
+	}
+
+	/* For each character of field, search if it appears in the list
+	 * of illegal characters. */
+	for (cp = field; '\0' != *cp; cp++) {
+		if (strchr (illegal, *cp) != NULL) {
+			err = -1;
+			break;
+		}
+	}
+
+	if (0 == err) {
+		/* Search if there are some non-printable characters */
+		for (cp = field; '\0' != *cp; cp++) {
+			if (!isprint (*cp)) {
+				err = 1;
+				break;
+			}
+		}
+	}
+
+	return err;
+}",,,,
+cvefixes_268343802721660,CVEfixes,Python,1,CWE-UNKNOWN,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-UNKNOWN"", ""severity"": ""HIGH"", ""vulnerable_lines"": [14], ""root_cause"": ""A security-relevant flaw exists in the control or data flow of this function.""}","def warn_if_short_id(self, argv):
+        # short YouTube ID starting with dash?
+        idxs = [
+            i for i, a in enumerate(argv)
+            if re.match(r'^-[0-9A-Za-z_-]{10}$', a)]
+        if idxs:
+            correct_argv = (
+                ['yt-dlp']
+                + [a for i, a in enumerate(argv) if i not in idxs]
+                + ['--'] + [argv[i] for i in idxs]
+            )
+            self.report_warning(
+                'Long argument string detected. '
+                'Use -- to separate parameters and URLs, like this:\n%s' %
+                args_to_str(correct_argv))",,,,
+cvefixes_2730763628090,CVEfixes,C,1,CWE-190,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-190"", ""severity"": ""CRITICAL"", ""vulnerable_lines"": [1], ""root_cause"": ""CWE-190 (Numeric Errors): An arithmetic operation on a size, count or index can overflow, wrap around or divide by zero.""}","void fp8_read_bin(fp8_t a, const uint8_t *bin, int len) {
+	if (len != 8 * RLC_FP_BYTES) {
+		RLC_THROW(ERR_NO_BUFFER);
+		return;
+	}
+	fp4_read_bin(a[0], bin, 4 * RLC_FP_BYTES);
+	fp4_read_bin(a[1], bin + 4 * RLC_FP_BYTES, 4 * RLC_FP_BYTES);
+}",,,,
+cvefixes_281066152609446,CVEfixes,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","ecma_op_function_call_native_built_in (ecma_object_t *func_obj_p, /**< Function object */
+                                       ecma_value_t this_arg_value, /**< 'this' argument's value */
+                                       const ecma_value_t *arguments_list_p, /**< arguments list */
+                                       uint32_t arguments_list_len) /**< length of arguments list */
+{
+  JERRY_ASSERT (ecma_get_object_type (func_obj_p) == ECMA_OBJECT_TYPE_BUILT_IN_FUNCTION);
+
+  ECMA_CHECK_STACK_USAGE ();
+
+#if JERRY_BUILTIN_REALMS
+  ecma_global_object_t *saved_global_object_p = JERRY_CONTEXT (global_object_p);
+
+  ecma_extended_object_t *ext_func_obj_p = (ecma_extended_object_t *) func_obj_p;
+  JERRY_CONTEXT (global_object_p) =
+    ECMA_GET_INTERNAL_VALUE_POINTER (ecma_global_object_t, ext_func_obj_p->u.built_in.realm_value);
+#endif /* JERRY_BUILTIN_REALMS */
+
+  ecma_value_t ret_value =
+    ecma_builtin_dispatch_call (func_obj_p, this_arg_value, arguments_list_p, arguments_list_len);
+
+#if JERRY_BUILTIN_REALMS
+  JERRY_CONTEXT (global_object_p) = saved_global_object_p;
+#endif /* JERRY_BUILTIN_REALMS */
+  return ret_value;
+} /* ecma_op_function_call_native_built_in */",,,,
+diversevul_232724,DiverseVul,C++,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","const CImg<T>& _save_raw(std::FILE *const file, const char *const filename, const bool is_multiplexed) const {
+      if (!file && !filename)
+        throw CImgArgumentException(_cimg_instance
+                                    ""save_raw(): Specified filename is (null)."",
+                                    cimg_instance);
+      if (is_empty()) { cimg::fempty(file,filename); return *this; }
+
+      std::FILE *const nfile = file?file:cimg::fopen(filename,""wb"");
+      if (pixel_type()==cimg::type<bool>::string()) { // Boolean data (bitwise)
+        ulongT siz;
+        const unsigned char *const buf = _bool2uchar(siz,is_multiplexed);
+        cimg::fwrite(buf,siz,nfile);
+        delete[] buf;
+      } else { // Non boolean data
+        if (!is_multiplexed || _spectrum==1) cimg::fwrite(_data,size(),nfile); // Non-multiplexed
+        else { // Multiplexed
+          CImg<T> buf(_spectrum);
+          cimg_forXYZ(*this,x,y,z) {
+            cimg_forC(*this,c) buf[c] = (*this)(x,y,z,c);
+            cimg::fwrite(buf._data,_spectrum,nfile);
+          }
+        }
+      }
+      if (!file) cimg::fclose(nfile);
+      return *this;
+    }",,,,
+diversevul_240965,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","static void svm_vcpu_free(struct kvm_vcpu *vcpu)
+{
+	struct vcpu_svm *svm = to_svm(vcpu);
+
+	/*
+	 * The vmcb page can be recycled, causing a false negative in
+	 * svm_vcpu_load(). So, ensure that no logical CPU has this
+	 * vmcb page recorded as its current vmcb.
+	 */
+	svm_clear_current_vmcb(svm->vmcb);
+
+	svm_free_nested(svm);
+
+	sev_free_vcpu(vcpu);
+
+	__free_page(pfn_to_page(__sme_clr(svm->vmcb01.pa) >> PAGE_SHIFT));
+	__free_pages(virt_to_page(svm->msrpm), get_order(MSRPM_SIZE));
+}",,,,
+diversevul_280522,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","mrb_decode_insn(const mrb_code *pc)
+{
+  struct mrb_insn_data data = { 0 };
+  if (pc == 0) return data;
+  data.addr = pc;
+  mrb_code insn = READ_B();
+  uint16_t a = 0;
+  uint16_t b = 0;
+  uint16_t c = 0;
+
+  switch (insn) {
+#define FETCH_Z() /* empty */
+#define OPCODE(i,x) case OP_ ## i: FETCH_ ## x (); break;
+#include ""mruby/ops.h""
+#undef OPCODE
+  }
+  switch (insn) {
+  case OP_EXT1:
+    insn = READ_B();
+    switch (insn) {
+#define OPCODE(i,x) case OP_ ## i: FETCH_ ## x ## _1 (); break;
+#include ""mruby/ops.h""
+#undef OPCODE
+    }
+    break;
+  case OP_EXT2:
+    insn = READ_B();
+    switch (insn) {
+#define OPCODE(i,x) case OP_ ## i: FETCH_ ## x ## _2 (); break;
+#include ""mruby/ops.h""
+#undef OPCODE
+    }
+    break;
+  case OP_EXT3:
+    insn = READ_B();
+    switch (insn) {
+#define OPCODE(i,x) case OP_ ## i: FETCH_ ## x ## _3 (); break;
+#include ""mruby/ops.h""
+#undef OPCODE
+    }
+    break;
+  default:
+    break;
+  }
+  data.insn = insn;
+  data.a = a;
+  data.b = b;
+  data.c = c;
+  return data;
+}",,,,
+diversevul_299030,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","void void_box_del(GF_Box *s)
+{
+	gf_free(s);
+}",,,,
+diversevul_231186,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","CImg<T>& xyYtoXYZ() {
+      if (_spectrum!=3)
+        throw CImgInstanceException(_cimg_instance
+                                    ""xyYtoXYZ(): Instance is not a xyY image."",
+                                    cimg_instance);
+
+      T *p1 = data(0,0,0,0), *p2 = data(0,0,0,1), *p3 = data(0,0,0,2);
+      const longT whd = (longT)width()*height()*depth();
+      cimg_pragma_openmp(parallel for cimg_openmp_if_size(whd,4096))
+      for (longT N = 0; N<whd; ++N) {
+        const Tfloat
+         px = (Tfloat)p1[N],
+         py = (Tfloat)p2[N],
+         Y = (Tfloat)p3[N],
+         ny = py>0?py:1;
+        p1[N] = (T)(px*Y/ny);
+        p2[N] = (T)Y;
+        p3[N] = (T)((1 - px - py)*Y/ny);
+      }
+      return *this;
+    }",,,,
+cvefixes_219552190470993,CVEfixes,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","static int umocktypes_are_equal_bool_ptr(bool** left, bool** right)
+{
+    int result;
+
+    if (*left == *right)
+    {
+        result = 1;
+    }
+    else
+    {
+        if (*(*left) == *(*right))
+        {
+            result = 1;
+        }
+        else
+        {
+            result = 0;
+        }
+    }
+
+    return result;
+}",,,,
+cvefixes_108574864557461,CVEfixes,Python,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","def move_files_to_cache(
+    data: Any,
+    block: Component,
+    postprocess: bool = False,
+    add_urls=False,
+) -> dict:
+    """"""Move any files in `data` to cache and (optionally), adds URL prefixes (/file=...) needed to access the cached file.
+    Also handles the case where the file is on an external Gradio app (/proxy=...).
+
+    Runs after .postprocess() and before .preprocess().
+
+    Args:
+        data: The input or output data for a component. Can be a dictionary or a dataclass
+        block: The component whose data is being processed
+        postprocess: Whether its running from postprocessing
+        root_url: The root URL of the local server, if applicable
+    """"""
+
+    def _move_to_cache(d: dict):
+        payload = FileData(**d)
+        # If the gradio app developer is returning a URL from
+        # postprocess, it means the component can display a URL
+        # without it being served from the gradio server
+        # This makes it so that the URL is not downloaded and speeds up event processing
+        if payload.url and postprocess:
+            temp_file_path = payload.url
+        else:
+            temp_file_path = move_resource_to_block_cache(payload.path, block)
+        assert temp_file_path is not None
+        payload.path = temp_file_path
+
+        if add_urls:
+            url_prefix = ""/stream/"" if payload.is_stream else ""/file=""
+            if block.proxy_url:
+                url = f""/proxy={block.proxy_url}{url_prefix}{temp_file_path}""
+            elif clie",,,,
+cvefixes_48275093989043,CVEfixes,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","static int ref_pic_list_struct(EVCParserSPS *sps, GetBitContext *gb, RefPicListStruct *rpl)
+{
+    uint32_t delta_poc_st, strp_entry_sign_flag = 0;
+    rpl->ref_pic_num = get_ue_golomb_long(gb);
+
+    if ((unsigned)rpl->ref_pic_num  > sps->sps_max_dec_pic_buffering_minus1)
+        return AVERROR_INVALIDDATA;
+
+    if (rpl->ref_pic_num > 0) {
+        delta_poc_st = get_ue_golomb_long(gb);
+
+        rpl->ref_pics[0] = delta_poc_st;
+        if (rpl->ref_pics[0] != 0) {
+            strp_entry_sign_flag = get_bits(gb, 1);
+
+            rpl->ref_pics[0] *= 1 - (strp_entry_sign_flag << 1);
+        }
+    }
+
+    for (int i = 1; i < rpl->ref_pic_num; ++i) {
+        delta_poc_st = get_ue_golomb_long(gb);
+        if (delta_poc_st != 0)
+            strp_entry_sign_flag = get_bits(gb, 1);
+        rpl->ref_pics[i] = rpl->ref_pics[i - 1] + delta_poc_st * (1 - (strp_entry_sign_flag << 1));
+    }
+
+    return 0;
+}",,,,
+diversevul_220195,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","static int add_matching_lines(struct libmnt_table *tb,
+			      struct libscols_table *table, int direction)
+{
+	struct libmnt_iter *itr;
+	struct libmnt_fs *fs;
+	int nlines = 0, rc = -1;
+
+	itr = mnt_new_iter(direction);
+	if (!itr) {
+		warn(_(""failed to initialize libmount iterator""));
+		goto done;
+	}
+
+	while((fs = get_next_fs(tb, itr))) {
+		if ((flags & FL_TREE) || (flags & FL_SUBMOUNTS))
+			rc = create_treenode(table, tb, fs, NULL);
+		else
+			rc = !add_line(table, fs, NULL);
+		if (rc)
+			goto done;
+		nlines++;
+		if (flags & FL_FIRSTONLY)
+			break;
+		flags |= FL_NOSWAPMATCH;
+	}
+
+	if (nlines)
+		rc = 0;
+done:
+	mnt_free_iter(itr);
+	return rc;
+}",,,,
+diversevul_271916,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","struct mg_connection *mg_http_connect(struct mg_mgr *mgr, const char *url,
+                                      mg_event_handler_t fn, void *fn_data) {
+  struct mg_connection *c = mg_connect(mgr, url, fn, fn_data);
+  if (c != NULL) c->pfn = http_cb;
+  return c;
+}",,,,
+diversevul_232534,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","bool is_sameY(const CImgDisplay& disp) const {
+      return is_sameY(disp._height);
+    }",,,,
+cvefixes_8187217646907,CVEfixes,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","struct r_bin_pe_addr_t *PE_(check_unknow)(RBinPEObj *pe) {
+	struct r_bin_pe_addr_t *entry;
+	if (!pe || !pe->b) {
+		return 0LL;
+	}
+	ut8 b[512] = {0};
+	ZERO_FILL (b);
+	entry = PE_ (r_bin_pe_get_entrypoint) (pe);
+	// option2: /x 8bff558bec83ec20
+	if (r_buf_read_at (pe->b, entry->paddr, b, sizeof (b)) != sizeof (b)) {
+		pe_printf (""Warning: Cannot read entry at 0x%08""PFMT64x""\n"", entry->paddr);
+		free (entry);
+		return NULL;
+	}
+	/* Decode the jmp instruction, this gets the address of the 'main'
+	   function for PE produced by a compiler whose name someone forgot to
+	   write down. */
+	// this is dirty only a single byte check, can return false positives
+	if (b[367] == 0xe8) {
+		follow_offset (entry, pe->b, b, sizeof (b), pe->big_endian, 367);
+		return entry;
+	}
+	size_t i;
+	for (i = 0; i < 512 - 16 ; i++) {
+		// 5. ff 15 .. .. .. .. 50 e8 [main]
+		if (!memcmp (b + i, ""\xff\x15"", 2)) {
+			if (b[i + 6] == 0x50) {
+				if (b[i + 7] == 0xe8) {
+					follow_offset (entry, pe->b, b, sizeof (b), pe->big_endian, i + 7);
+					return entry;
+				}
+			}
+		}
+	}
+	free (entry);
+	return NULL;
+}",,,,
+cvefixes_102550696181456,CVEfixes,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","has_supported_extension (const char *name,
+			 GHashTable *supported_extensions)
+{
+	gboolean ret = FALSE;
+	gchar *suffix;
+
+	suffix = g_strrstr (name, ""."");
+	if (!suffix)
+		return ret;
+
+	suffix = g_ascii_strdown (suffix + 1, -1);
+	ret = GPOINTER_TO_INT (g_hash_table_lookup (supported_extensions, suffix));
+	g_free (suffix);
+
+	return ret;
+}",,,,
+cvefixes_107923952210156,CVEfixes,Python,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","def get(self, request, model, **kwargs):
+        # Handle QuerySet restriction of parent object if needed
+        if hasattr(model.objects, ""restrict""):
+            obj = get_object_or_404(model.objects.restrict(request.user, ""view""), **kwargs)
+        else:
+            obj = get_object_or_404(model, **kwargs)
+
+        notes_form = forms.NoteForm(
+            initial={
+                ""assigned_object_type"": ContentType.objects.get_for_model(obj),
+                ""assigned_object_id"": obj.pk,
+            }
+        )
+        notes_table = tables.NoteTable(obj.notes.restrict(request.user, ""view""))
+
+        # Apply the request context
+        paginate = {
+            ""paginator_class"": EnhancedPaginator,
+            ""per_page"": get_paginate_count(request),
+        }
+        RequestConfig(request, paginate).configure(notes_table)
+
+        self.base_template = get_base_template(self.base_template, model)
+
+        return render(
+            request,
+            ""extras/object_notes.html"",
+            {
+                ""object"": obj,
+                ""verbose_name"": obj._meta.verbose_name,
+                ""verbose_name_plural"": obj._meta.verbose_name_plural,
+                ""table"": notes_table,
+                ""base_template"": self.base_template,
+                ""active_tab"": ""notes"",
+                ""form"": notes_form,
+            },
+        )",,,,
+diversevul_232583,DiverseVul,C++,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","inline const char* basename(const char *const s, const char separator=cimg_file_separator)  {
+      const char *p = 0, *np = s;
+      while (np>=s && (p=np)) np = std::strchr(np,separator) + 1;
+      return p;
+    }",,,,
+cvefixes_123188039399492,CVEfixes,C++,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","void CEXEBuild::AddStandardStrings()
+{
+#ifdef NSIS_CONFIG_UNINSTALL_SUPPORT
+  if (uninstall_mode)
+  {
+    cur_header->str_uninstchild = add_asciistring(_T(""$TEMP\\Un.exe""));
+    cur_header->str_uninstcmd = add_asciistring(_T(""\""$TEMP\\Un.exe\"" $0 _?=$INSTDIR\\""));
+  }
+#endif//NSIS_CONFIG_UNINSTALL_SUPPORT
+#ifdef NSIS_SUPPORT_MOVEONREBOOT
+  cur_header->str_wininit = is_target_64bit() ? 0 : add_asciistring(_T(""$WINDIR\\wininit.ini""));
+#endif//NSIS_SUPPORT_MOVEONREBOOT
+}",,,,
+cvefixes_32237281493233,CVEfixes,Python,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","def luks_open(key, device, mapping):
+    """"""
+    Decrypt (open) an encrypted device, previously prepared with cryptsetup
+
+    .. note: ceph-disk will require an additional b64decode call for this to work
+
+    :param key: dmcrypt secret key
+    :param device: absolute path to device
+    :param mapping: mapping name used to correlate device. Usually a UUID
+    """"""
+    command = [
+        'cryptsetup',
+        '--key-size',
+        get_key_size_from_conf(),
+        '--key-file',
+        '-',
+        '--allow-discards',  # allow discards (aka TRIM) requests for device
+        'luksOpen',
+        device,
+        mapping,
+    ]
+    process.call(command, stdin=key, terminal_verbose=True, show_command=True)",,,,
+diversevul_299196,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","GF_Err dfla_box_read(GF_Box *s,GF_BitStream *bs)
+{
+	GF_FLACConfigBox *ptr = (GF_FLACConfigBox *) s;
+	ptr->dataSize = (u32) ptr->size;
+	ptr->size=0;
+	ptr->data = gf_malloc(ptr->dataSize);
+	gf_bs_read_data(bs, ptr->data, ptr->dataSize);
+	return GF_OK;
+}",,,,
+diversevul_228676,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","static int read_image_clr_header(RBuffer *b, ut64 addr, PE_(image_clr_header) *header) {
+	st64 o_addr = r_buf_seek (b, 0, R_BUF_CUR);
+	if (r_buf_seek (b, addr, R_BUF_SET) < 0) {
+		return -1;
+	}
+	ut8 buf[sizeof (PE_(image_clr_header))];
+	r_buf_read (b, buf, sizeof (buf));
+	PE_READ_STRUCT_FIELD (header, PE_(image_clr_header), HeaderSize, 32);
+	PE_READ_STRUCT_FIELD (header, PE_(image_clr_header), MajorRuntimeVersion, 16);
+	PE_READ_STRUCT_FIELD (header, PE_(image_clr_header), MinorRuntimeVersion, 16);
+	PE_READ_STRUCT_FIELD (header, PE_(image_clr_header), MetaDataDirectoryAddress, 32);
+	PE_READ_STRUCT_FIELD (header, PE_(image_clr_header), MetaDataDirectorySize, 32);
+	PE_READ_STRUCT_FIELD (header, PE_(image_clr_header), Flags, 32);
+	PE_READ_STRUCT_FIELD (header, PE_(image_clr_header), EntryPointToken, 32);
+	PE_READ_STRUCT_FIELD (header, PE_(image_clr_header), ResourcesDirectoryAddress, 32);
+	PE_READ_STRUCT_FIELD (header, PE_(image_clr_header), ResourcesDirectorySize, 32);
+	PE_READ_STRUCT_FIELD (header, PE_(image_clr_header), StrongNameSignatureAddress, 32);
+	PE_READ_STRUCT_FIELD (header, PE_(image_clr_header), StrongNameSignatureSize, 32);
+	PE_READ_STRUCT_FIELD (header, PE_(image_clr_header), CodeManagerTableAddress, 32);
+	PE_READ_STRUCT_FIELD (header, PE_(image_clr_header), CodeManagerTableSize, 32);
+	PE_READ_STRUCT_FIELD (header, PE_(image_clr_header), VTableFixupsAddress, 32);
+	PE_READ_STRUCT_FIELD (header, PE_(image_clr_header), VTableFixupsSize, 32);
+	PE_READ_STRUCT_FIELD (hea",,,,
+diversevul_271788,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","char *mg_hex(const void *buf, size_t len, char *to) {
+  const unsigned char *p = (const unsigned char *) buf;
+  static const char *hex = ""0123456789abcdef"";
+  size_t i = 0;
+  for (; len--; p++) {
+    to[i++] = hex[p[0] >> 4];
+    to[i++] = hex[p[0] & 0x0f];
+  }
+  to[i] = '\0';
+  return to;
+}",,,,
+diversevul_234556,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","buffer_ensure_loaded(buf_T *buf)
+{
+    if (buf->b_ml.ml_mfp == NULL)
+    {
+	aco_save_T	aco;
+
+	aucmd_prepbuf(&aco, buf);
+	if (swap_exists_action != SEA_READONLY)
+	    swap_exists_action = SEA_NONE;
+	open_buffer(FALSE, NULL, 0);
+	aucmd_restbuf(&aco);
+    }
+}",,,,
+diversevul_254482,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","static GF_Err DumpLSRActivate(GF_SceneDumper *sdump, GF_Command *com)
+{
+	char szID[1024];
+	char *lsrns = sd_get_lsr_namespace(com->in_scene);
+	DUMP_IND(sdump);
+	if (com->tag==GF_SG_LSR_ACTIVATE) {
+		gf_fprintf(sdump->trace, ""<%sActivate ref=\""%s\"" />\n"", lsrns, lsr_format_node_id(com->node, com->RouteID, szID));
+	} else {
+		gf_fprintf(sdump->trace, ""<%sDeactivate ref=\""%s\"" />\n"", lsrns, lsr_format_node_id(com->node, com->RouteID, szID));
+	}
+	return GF_OK;
+}",,,,
+diversevul_230791,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","Tfloat linear_atXY(const float fx, const float fy, const int z, const int c, const T& out_value) const {
+      const int
+        x = (int)fx - (fx>=0?0:1), nx = x + 1,
+        y = (int)fy - (fy>=0?0:1), ny = y + 1;
+      const float
+        dx = fx - x,
+        dy = fy - y;
+      const Tfloat
+        Icc = (Tfloat)atXY(x,y,z,c,out_value),  Inc = (Tfloat)atXY(nx,y,z,c,out_value),
+        Icn = (Tfloat)atXY(x,ny,z,c,out_value), Inn = (Tfloat)atXY(nx,ny,z,c,out_value);
+      return Icc + (Inc - Icc + (Icc + Inn - Icn - Inc)*dy)*dx + (Icn - Icc)*dy;
+    }",,,,
+diversevul_226166,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","text_and_win_locked(void)
+{
+#ifdef FEAT_CMDWIN
+    if (cmdwin_type != 0)
+	return TRUE;
+#endif
+    return textwinlock != 0;
+}",,,,
+diversevul_226381,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","typebuf_changed(
+    int		tb_change_cnt)	// old value of typebuf.tb_change_cnt
+{
+    return (tb_change_cnt != 0 && (typebuf.tb_change_cnt != tb_change_cnt
+#if defined(FEAT_CLIENTSERVER) || defined(FEAT_EVAL)
+	    || typebuf_was_filled
+#endif
+	   ));
+}",,,,
+diversevul_307812,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","inline void SegmentSum(const RuntimeShape& input_shape, const T* input_data,
+                       const RuntimeShape& segment_ids_shape,
+                       const int32_t* segment_ids_data,
+                       const RuntimeShape& output_shape, T* output_data) {
+  const int segment_flat_size =
+      MatchingFlatSizeSkipDim(input_shape, 0, output_shape);
+
+  memset(output_data, 0, sizeof(T) * output_shape.FlatSize());
+
+  for (int i = 0; i < input_shape.Dims(0); i++) {
+    int output_index = segment_ids_data[i];
+    for (int j = 0; j < segment_flat_size; ++j) {
+      output_data[output_index * segment_flat_size + j] +=
+          input_data[i * segment_flat_size + j];
+    }
+  }
+}",,,,
+diversevul_239477,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","findtags_matchargs_init(findtags_match_args_T *margs, int flags)
+{
+    margs->matchoff = 0;			// match offset
+    margs->match_re = FALSE;			// match with regexp
+    margs->match_no_ic = FALSE;			// matches with case
+    margs->has_re = (flags & TAG_REGEXP);	// regexp used
+    margs->sortic = FALSE;			// tag file sorted in nocase
+    margs->sort_error = FALSE;			// tags file not sorted
+}",,,,
+cvefixes_226229671198370,CVEfixes,Python,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","def __read_chunk_trailer(self, rfile, ):
+        # With rfile positioned just after a \r\n, read a trailer line.
+        # Return a true value if a non-empty trailer was read, and
+        # return false if an empty trailer was read (meaning the trailers are
+        # done).
+        # If a single line exceeds the MAX_REQUEST_LINE, raise an exception.
+        # If the field-name portion contains invalid characters, raise an exception.
+
+        i = 0
+        empty = True
+        seen_field_name = False
+        while i < MAX_REQUEST_LINE:
+            char = rfile.read(1)
+            if char == b'\r':
+                # Either read the next \n or raise an error.
+                self.__read_chunk_size_crlf(rfile, newline_only=True)
+                break
+            # Not a \r, so we are NOT an empty chunk.
+            empty = False
+            if char == b':' and i > 0:
+                # We're ending the field-name part; stop validating characters.
+                # Unless : was the first character...
+                seen_field_name = True
+            if not seen_field_name and char not in _ALLOWED_TOKEN_CHARS:
+                raise _InvalidClientInput('Invalid token character: %r' % (char,))
+            i += 1
+        else:
+            # We read too much
+            self._chunked_input_error = True
+            raise _InvalidClientInput(""Too large chunk trailer"")
+        return not empty",,,,
+diversevul_291128,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","void svc_tusr_return(void) {
+  __asm__ __volatile__(""svc %0"" ::""i""(SVC_TUSR_RET) : ""memory"");
+}",,,,
+cvefixes_222818112532227,CVEfixes,Python,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","def image(self, request, pk):
+        obj = self.get_object()
+
+        if obj.get_space() != request.space:
+            raise PermissionDenied(detail='You do not have the required permission to perform this action', code=403)
+
+        serializer = self.serializer_class(obj, data=request.data, partial=True)
+
+        if serializer.is_valid():
+            serializer.save()
+            image = None
+            filetype = "".jpeg""  # fall-back to .jpeg, even if wrong, at least users will know it's an image and most image viewers can open it correctly anyways
+
+            if 'image' in serializer.validated_data:
+                image = obj.image
+                filetype = mimetypes.guess_extension(serializer.validated_data['image'].content_type) or filetype
+            elif 'image_url' in serializer.validated_data:
+                try:
+                    url = serializer.validated_data['image_url']
+                    if validators.url(url, public=True):
+                        response = requests.get(url)
+                        image = File(io.BytesIO(response.content))
+                        filetype = mimetypes.guess_extension(response.headers['content-type']) or filetype
+                except UnidentifiedImageError as e:
+                    print(e)
+                    pass
+                except MissingSchema as e:
+                    print(e)
+                    pass
+                except Exception as e:
+                    print(e)
+                    pass
+
+            i",,,,
+cvefixes_225087701683801,CVEfixes,Python,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","def get_search_results(self, term, offset=None, order=None, limit=None,
+                           config_read_column=False, *join):
+        order = order[0] if order else [Books.sort]
+        pagination = None
+        result = self.search_query(term, config_read_column, *join).order_by(*order).all()
+        result_count = len(result)
+        if offset != None and limit != None:
+            offset = int(offset)
+            limit_all = offset + int(limit)
+            pagination = Pagination((offset / (int(limit)) + 1), limit, result_count)
+        else:
+            offset = 0
+            limit_all = result_count
+
+        ub.store_combo_ids(result)
+        entries = self.order_authors(result[offset:limit_all], list_return=True, combined=True)
+
+        return entries, result_count, pagination",,,,
+diversevul_299109,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","GF_Box *strk_box_new()
+{
+	ISOM_DECL_BOX_ALLOC(GF_SubTrackBox, GF_ISOM_BOX_TYPE_STRK);
+	return (GF_Box *)tmp;
+}",,,,
+diversevul_233855,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","static inline void io_tw_lock(struct io_ring_ctx *ctx, bool *locked)
+{
+	if (!*locked) {
+		mutex_lock(&ctx->uring_lock);
+		*locked = true;
+	}
+}",,,,
+cvefixes_132969186181661,CVEfixes,Python,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","def _validate_content_type(flask_request, allowed_content_types: List[str]):
+    """"""
+    Validates that the request content type is one of the allowed content types.
+
+    :param flask_request: Flask request object (flask.request)
+    :param allowed_content_types: A list of allowed content types
+    """"""
+    if flask_request.method not in [""POST"", ""PUT""]:
+        return
+
+    if flask_request.content_type is None:
+        raise MlflowException(
+            message=""Bad Request. Content-Type header is missing."",
+            error_code=INVALID_PARAMETER_VALUE,
+        )
+
+    # Remove any parameters e.g. ""application/json; charset=utf-8"" -> ""application/json""
+    content_type = flask_request.content_type.split("";"")[0]
+    if content_type not in allowed_content_types:
+        message = f""Bad Request. Content-Type must be one of {allowed_content_types}.""
+
+        raise MlflowException(
+            message=message,
+            error_code=INVALID_PARAMETER_VALUE,
+        )",,,,
+diversevul_296103,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","PJ_DEF(pj_status_t) pjsua_tpfactory_register( pjsip_tpfactory *tf,
+					      pjsua_transport_id *p_id)
+{
+    unsigned id;
+
+    PJSUA_LOCK();
+
+    /* Find empty transport slot */
+    for (id=0; id < PJ_ARRAY_SIZE(pjsua_var.tpdata); ++id) {
+	if (pjsua_var.tpdata[id].data.ptr == NULL)
+	    break;
+    }
+
+    if (id == PJ_ARRAY_SIZE(pjsua_var.tpdata)) {
+	pjsua_perror(THIS_FILE, ""Error creating transport"", PJ_ETOOMANY);
+	PJSUA_UNLOCK();
+	return PJ_ETOOMANY;
+    }
+
+    /* Save the transport */
+    pjsua_var.tpdata[id].type = (pjsip_transport_type_e) tf->type;
+    pjsua_var.tpdata[id].local_name = tf->addr_name;
+    pjsua_var.tpdata[id].data.factory = tf;
+
+    /* Set transport state callback */
+    set_tp_state_cb();
+
+    /* Return the ID */
+    if (p_id) *p_id = id;
+
+    PJSUA_UNLOCK();
+
+    return PJ_SUCCESS;
+}",,,,
+diversevul_232046,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","CImgDisplay& set_mouse(const int pos_x, const int pos_y) {
+      return assign(pos_x,pos_y);
+    }",,,,
+diversevul_236605,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","preprocs_left(void)
+{
+    return
+	(curbuf->b_p_si && !curbuf->b_p_cin) ||
+	(curbuf->b_p_cin && in_cinkeys('#', ' ', TRUE)
+					   && curbuf->b_ind_hash_comment == 0)
+	;
+}",,,,
+diversevul_271753,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","void mg_http_serve_dir(struct mg_connection *c, struct mg_http_message *hm,
+                       struct mg_http_serve_opts *opts) {
+  char path[MG_PATH_MAX] = """";
+  const char *sp = opts->ssi_pattern;
+  int flags = uri_to_path(c, hm, opts, path, sizeof(path));
+  if (flags == 0) return;
+  LOG(LL_VERBOSE_DEBUG,
+      (""%.*s %s %d"", (int) hm->uri.len, hm->uri.ptr, path, flags));
+  if (flags & MG_FS_DIR) {
+    listdir(c, hm, opts, path);
+  } else if (sp != NULL && mg_globmatch(sp, strlen(sp), path, strlen(path))) {
+    mg_http_serve_ssi(c, opts->root_dir, path);
+  } else {
+    mg_http_serve_file(c, hm, path, opts);
+  }
+}",,,,
+diversevul_241067,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","static int handle_invpcid(struct kvm_vcpu *vcpu)
+{
+	u32 vmx_instruction_info;
+	unsigned long type;
+	gva_t gva;
+	struct {
+		u64 pcid;
+		u64 gla;
+	} operand;
+	int gpr_index;
+
+	if (!guest_cpuid_has(vcpu, X86_FEATURE_INVPCID)) {
+		kvm_queue_exception(vcpu, UD_VECTOR);
+		return 1;
+	}
+
+	vmx_instruction_info = vmcs_read32(VMX_INSTRUCTION_INFO);
+	gpr_index = vmx_get_instr_info_reg2(vmx_instruction_info);
+	type = kvm_register_read(vcpu, gpr_index);
+
+	/* According to the Intel instruction reference, the memory operand
+	 * is read even if it isn't needed (e.g., for type==all)
+	 */
+	if (get_vmx_mem_address(vcpu, vmx_get_exit_qual(vcpu),
+				vmx_instruction_info, false,
+				sizeof(operand), &gva))
+		return 1;
+
+	return kvm_handle_invpcid(vcpu, type, gva);
+}",,,,
+cvefixes_278365693950639,CVEfixes,Python,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","def generate_subparsers(root, parent_parser, definitions):
+    action_dest = '_'.join(parent_parser.prog.split()[1:] + ['action'])
+    actions = parent_parser.add_subparsers(
+        dest=action_dest
+    )
+    for command, properties in definitions.items():
+        is_subparser = isinstance(properties, dict)
+        properties = properties.copy()
+
+        descr = properties.pop('help', None) if is_subparser else properties.pop(0)
+        command_parser = actions.add_parser(command, description=descr)
+        command_parser.root = root
+        if is_subparser:
+            generate_subparsers(root, command_parser, properties)
+            continue
+
+        for argument in properties:
+            argument = argument.copy()
+            variadic = argument.pop('variadic', [])
+            command_parser.add_argument(*variadic, **argument)",,,,
+diversevul_240159,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","static int pfkey_create(struct net *net, struct socket *sock, int protocol,
+			int kern)
+{
+	struct netns_pfkey *net_pfkey = net_generic(net, pfkey_net_id);
+	struct sock *sk;
+	struct pfkey_sock *pfk;
+
+	if (!ns_capable(net->user_ns, CAP_NET_ADMIN))
+		return -EPERM;
+	if (sock->type != SOCK_RAW)
+		return -ESOCKTNOSUPPORT;
+	if (protocol != PF_KEY_V2)
+		return -EPROTONOSUPPORT;
+
+	sk = sk_alloc(net, PF_KEY, GFP_KERNEL, &key_proto, kern);
+	if (sk == NULL)
+		return -ENOMEM;
+
+	pfk = pfkey_sk(sk);
+	mutex_init(&pfk->dump_lock);
+
+	sock->ops = &pfkey_ops;
+	sock_init_data(sock, sk);
+
+	sk->sk_family = PF_KEY;
+	sk->sk_destruct = pfkey_sock_destruct;
+
+	atomic_inc(&net_pfkey->socks_nr);
+
+	pfkey_insert(sk);
+
+	return 0;
+}",,,,
+cvefixes_84741184298456,CVEfixes,Python,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","def __init__(self, headers: Mapping[str, str], content: StreamReader) -> None:
+        self._mimetype = parse_mimetype(headers[CONTENT_TYPE])
+        assert self._mimetype.type == ""multipart"", ""multipart/* content type expected""
+        if ""boundary"" not in self._mimetype.parameters:
+            raise ValueError(
+                ""boundary missed for Content-Type: %s"" % headers[CONTENT_TYPE]
+            )
+
+        self.headers = headers
+        self._boundary = (""--"" + self._get_boundary()).encode()
+        self._content = content
+        self._default_charset: Optional[str] = None
+        self._last_part: Optional[Union[""MultipartReader"", BodyPartReader]] = None
+        self._at_eof = False
+        self._at_bof = True
+        self._unread: List[bytes] = []",,,,
+cvefixes_270091966818137,CVEfixes,Python,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","def get_and_increment(self, token, delay, hit=1):
+        lock = self._locks.setdefault(token, threading.RLock())
+        with lock:
+            tracker = self._load(token)
+            if tracker is None or tracker.timeout < time.time():
+                tracker = Tracker(token=token, hits=0, timeout=int(time.time() + delay))
+            tracker = tracker._replace(hits=tracker.hits + hit)
+            self._save(tracker)
+        return tracker.hits",,,,
+diversevul_235168,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","default_fileformat(void)
+{
+    switch (*p_ffs)
+    {
+	case 'm':   return EOL_MAC;
+	case 'd':   return EOL_DOS;
+    }
+    return EOL_UNIX;
+}",,,,
+diversevul_241447,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","RZ_API const RzList /*<RzBinImport *>*/ *rz_bin_object_get_imports(RZ_NONNULL RzBinObject *obj) {
+	rz_return_val_if_fail(obj, NULL);
+	return obj->imports;
+}",,,,
+cvefixes_153115008517048,CVEfixes,Python,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","def _get_resource(key: str, path: str) -> FileResponse:
+    if key in resources:
+        filepath = resources[key].path / path
+        try:
+            filepath.resolve().relative_to(resources[key].path.resolve())  # NOTE: use is_relative_to() in Python 3.9
+        except ValueError as e:
+            raise HTTPException(status_code=403, detail='forbidden') from e
+        if filepath.exists():
+            headers = {'Cache-Control': 'public, max-age=3600'}
+            media_type, _ = mimetypes.guess_type(filepath)
+            return FileResponse(filepath, media_type=media_type, headers=headers)
+    raise HTTPException(status_code=404, detail=f'resource ""{key}"" not found')",,,,
+cvefixes_172827331967587,CVEfixes,C++,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","bool ExtractSymlink(CommandData *Cmd,ComprDataIO &DataIO,Archive &Arc,const wchar *LinkName,bool &UpLink)
+{
+  // Returning true in Uplink indicates that link target might include ""..""
+  // and enables additional checks. It is ok to falsely return true here,
+  // as it implies only the minor performance penalty. But we shall always
+  // return true for links with "".."" in target for security reason.
+
+  UpLink=true; // Assume the target might include potentially unsafe "".."".
+#if defined(SAVE_LINKS) && defined(_UNIX) || defined(_WIN_ALL)
+  if (Arc.Format==RARFMT50) // For RAR5 archives we can check RedirName for both Unix and Windows.
+    UpLink=wcsstr(Arc.FileHead.RedirName,L"".."")!=NULL;
+#endif
+
+#if defined(SAVE_LINKS) && defined(_UNIX)
+  // For RAR 3.x archives we process links even in test mode to skip link data.
+  if (Arc.Format==RARFMT15)
+    return ExtractUnixLink30(Cmd,DataIO,Arc,LinkName,UpLink);
+  if (Arc.Format==RARFMT50)
+    return ExtractUnixLink50(Cmd,LinkName,&Arc.FileHead);
+#elif defined(_WIN_ALL)
+  // RAR 5.0 archives store link information in file header, so there is
+  // no need to additionally test it if we do not create a file.
+  if (Arc.Format==RARFMT50)
+    return CreateReparsePoint(Cmd,LinkName,&Arc.FileHead);
+#endif
+  return false;
+}",,,,
+diversevul_229767,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","static bool is_valid_ordinal_table_size(ut64 size) {
+	return size > 0 && size <= UT16_MAX;
+}",,,,
+cvefixes_182394046145423,CVEfixes,Python,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","def _external_call_helper(
+    contract_address,
+    contract_sig,
+    args_ir,
+    context,
+    value=None,
+    gas=None,
+    skip_contract_check=None,
+    expr=None,
+):
+
+    if value is None:
+        value = 0
+    if gas is None:
+        gas = ""gas""
+    if skip_contract_check is None:
+        skip_contract_check = False
+
+    # sanity check
+    assert len(contract_sig.base_args) <= len(args_ir) <= len(contract_sig.args)
+
+    if context.is_constant() and contract_sig.mutability not in (""view"", ""pure""):
+        # TODO is this already done in type checker?
+        raise StateAccessViolation(
+            f""May not call state modifying function '{contract_sig.name}' ""
+            f""within {context.pp_constancy()}."",
+            expr,
+        )
+
+    sub = [""seq""]
+
+    buf, arg_packer, args_ofst, args_len = _pack_arguments(contract_sig, args_ir, context)
+
+    ret_unpacker, ret_ofst, ret_len = _unpack_returndata(
+        buf, contract_sig, skip_contract_check, context, expr
+    )
+
+    sub += arg_packer
+
+    if contract_sig.return_type is None and not skip_contract_check:
+        # if we do not expect return data, check that a contract exists at the
+        # target address. we must perform this check BEFORE the call because
+        # the contract might selfdestruct. on the other hand we can omit this
+        # when we _do_ expect return data because we later check
+        # `returndatasize` (that check works even if the contract
+        # selfdestructs).
+        sub.append([""assert""",,,,

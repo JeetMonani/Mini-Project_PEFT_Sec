@@ -1,0 +1,220 @@
+{
+  "settings": {
+    "base": "/content/drive/MyDrive/PEFT-Sec",
+    "train_file": "train_qlora_balanced_ast.parquet",
+    "val_file": "val_full_ast.parquet",
+    "test_file": "test_full_ast.parquet",
+    "max_prompt_tokens": 900,
+    "max_length": 1024,
+    "max_train": 20000,
+    "benign_ratio": 2.0,
+    "hard_frac": 0.5,
+    "python_oversample": 3,
+    "exclude_undated_train": false,
+    "val_train_n": 600,
+    "val_realistic_n": 3000,
+    "seed": 42,
+    "no_tokenizer": false
+  },
+  "steps_log": {
+    "loaded": {
+      "train": 57650,
+      "val": 15030,
+      "test": 22478
+    },
+    "train_undated_pct": 43.42,
+    "train_removed_tests_or_tiny": 3203,
+    "val_removed_tests_or_tiny": 978,
+    "test_removed_tests_or_tiny": 2123,
+    "train_dedup_removed": 297,
+    "train_conflicting_hashes": 18,
+    "val_dedup_removed": 48,
+    "val_conflicting_hashes": 19,
+    "test_dedup_removed": 118,
+    "test_conflicting_hashes": 48,
+    "train_removed_hash_overlap_with_val_test": 31,
+    "val_removed_hash_overlap_with_test": 30,
+    "train_removed_commit_overlap": 0,
+    "val_removed_commit_overlap": 0,
+    "family_default_severity": {
+      "CWE-119": "MEDIUM",
+      "CWE-190": "MEDIUM",
+      "CWE-20": "MEDIUM",
+      "CWE-200": "MEDIUM",
+      "CWE-22": "HIGH",
+      "CWE-264": "MEDIUM",
+      "CWE-310": "MEDIUM",
+      "CWE-362": "MEDIUM",
+      "CWE-399": "MEDIUM",
+      "CWE-416": "MEDIUM",
+      "CWE-476": "MEDIUM",
+      "CWE-502": "MEDIUM",
+      "CWE-704": "MEDIUM",
+      "CWE-74": "MEDIUM",
+      "CWE-OTHER": "MEDIUM",
+      "CWE-UNKNOWN": "HIGH"
+    },
+    "train_dropped_too_long": 12372,
+    "val_dropped_too_long": 2539,
+    "test_dropped_too_long": 4120
+  },
+  "train_selected": {
+    "total": 21357,
+    "vuln": 7492,
+    "vuln_pct": 35.08,
+    "by_orig_language": {
+      "C": 16758,
+      "Python": 2598,
+      "C++": 2001
+    },
+    "by_effective_language": {
+      "C++": 10539,
+      "C": 8220,
+      "Python": 2598
+    },
+    "vuln_by_orig_language": {
+      "C": 5586,
+      "Python": 1239,
+      "C++": 667
+    },
+    "vuln_cwe_unknown_pct": 10.66,
+    "vuln_cwe_family_counts": {
+      "CWE-119": 1884,
+      "CWE-UNKNOWN": 799,
+      "CWE-399": 671,
+      "CWE-20": 606,
+      "CWE-OTHER": 553,
+      "CWE-264": 487,
+      "CWE-74": 423,
+      "CWE-190": 408,
+      "CWE-416": 353,
+      "CWE-200": 292,
+      "CWE-502": 257,
+      "CWE-476": 216,
+      "CWE-22": 215,
+      "CWE-310": 155,
+      "CWE-362": 142,
+      "CWE-704": 31
+    },
+    "vuln_with_line_labels_pct": 55.09,
+    "severity_from_cvss_pct": 61.07
+  },
+  "val_balanced": {
+    "total": 600,
+    "vuln": 300,
+    "vuln_pct": 50.0,
+    "by_orig_language": {
+      "C": 371,
+      "C++": 141,
+      "Python": 88
+    },
+    "by_effective_language": {
+      "C++": 288,
+      "C": 224,
+      "Python": 88
+    },
+    "vuln_by_orig_language": {
+      "C": 125,
+      "C++": 93,
+      "Python": 82
+    },
+    "vuln_cwe_unknown_pct": 13.33,
+    "vuln_cwe_family_counts": {
+      "CWE-119": 44,
+      "CWE-OTHER": 41,
+      "CWE-UNKNOWN": 40,
+      "CWE-399": 31,
+      "CWE-476": 23,
+      "CWE-74": 22,
+      "CWE-20": 22,
+      "CWE-190": 17,
+      "CWE-502": 14,
+      "CWE-264": 9,
+      "CWE-310": 8,
+      "CWE-704": 8,
+      "CWE-416": 8,
+      "CWE-22": 8,
+      "CWE-200": 3,
+      "CWE-362": 2
+    }
+  },
+  "val_realistic": {
+    "total": 3000,
+    "vuln": 202,
+    "vuln_pct": 6.73,
+    "by_orig_language": {
+      "C": 2478,
+      "C++": 360,
+      "Python": 162
+    },
+    "by_effective_language": {
+      "C": 1506,
+      "C++": 1332,
+      "Python": 162
+    },
+    "vuln_by_orig_language": {
+      "C": 85,
+      "C++": 60,
+      "Python": 57
+    },
+    "vuln_cwe_unknown_pct": 10.89,
+    "vuln_cwe_family_counts": {
+      "CWE-119": 33,
+      "CWE-399": 25,
+      "CWE-UNKNOWN": 22,
+      "CWE-OTHER": 21,
+      "CWE-20": 20,
+      "CWE-74": 20,
+      "CWE-416": 12,
+      "CWE-190": 12,
+      "CWE-476": 7,
+      "CWE-264": 6,
+      "CWE-310": 6,
+      "CWE-502": 5,
+      "CWE-704": 5,
+      "CWE-22": 4,
+      "CWE-200": 3,
+      "CWE-362": 1
+    }
+  },
+  "test_pool": {
+    "total": 16117,
+    "vuln": 1865,
+    "vuln_pct": 11.57,
+    "by_orig_language": {
+      "C": 12063,
+      "Python": 2202,
+      "C++": 1852
+    },
+    "by_effective_language": {
+      "C": 7117,
+      "C++": 6798,
+      "Python": 2202
+    },
+    "vuln_by_orig_language": {
+      "Python": 825,
+      "C": 736,
+      "C++": 304
+    },
+    "vuln_cwe_unknown_pct": 20.8,
+    "vuln_cwe_family_counts": {
+      "CWE-UNKNOWN": 388,
+      "CWE-119": 261,
+      "CWE-OTHER": 201,
+      "CWE-502": 177,
+      "CWE-190": 156,
+      "CWE-416": 151,
+      "CWE-74": 101,
+      "CWE-22": 92,
+      "CWE-399": 80,
+      "CWE-476": 71,
+      "CWE-264": 65,
+      "CWE-362": 36,
+      "CWE-200": 28,
+      "CWE-20": 27,
+      "CWE-310": 23,
+      "CWE-704": 8
+    },
+    "projects_seen_in_train_pct": 70.13
+  }
+}

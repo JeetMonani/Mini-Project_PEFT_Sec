@@ -1,0 +1,878 @@
+sample_id,source,language,is_vuln_label,cwe_family,target_json,code_head,label_correct,cwe_correct,root_cause_ok,notes
+cvefixes_192335911577101,CVEfixes,C++,1,CWE-200,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-200"", ""severity"": ""MEDIUM"", ""vulnerable_lines"": [6], ""root_cause"": ""CWE-200 (Information Exposure): The clustered setup of Apache MXNet allows users to specify which IP VAR_9 and VAR_6 the scheduler will listen on via the DMLC_PS_ROOT_URI and DMLC_PS_ROOT_PORT env variables.""}","int Bind(const Node& node, int max_retry) override {
+    receiver_ = zmq_socket(context_, ZMQ_ROUTER);
+    CHECK(receiver_ != NULL)
+        << ""create receiver socket failed: "" << zmq_strerror(errno);
+    int local = GetEnv(""DMLC_LOCAL"", 0);
+    std::string addr = local ? ""ipc:///tmp/"" : ""tcp://*:"";
+    int port = node.port;
+    unsigned seed = static_cast<unsigned>(time(NULL)+port);
+    for (int i = 0; i < max_retry+1; ++i) {
+      auto address = addr + std::to_string(port);
+      if (zmq_bind(receiver_, address.c_str()) == 0) break;
+      if (i == max_retry) {
+        port = -1;
+      } else {
+        port = 10000 + rand_r(&seed) % 40000;
+      }
+    }
+    return port;
+  }",,,,
+diversevul_5075,DiverseVul,C,1,CWE-476,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-476"", ""severity"": ""MEDIUM"", ""vulnerable_lines"": [], ""root_cause"": ""CWE-476 (NULL Pointer Dereference): A pointer that may be NULL is dereferenced without a check.""}","static void format_expand_code(const char **format, GString *out, int *flags)
+{
+	int set;
+
+	if (flags == NULL) {
+		/* flags are being ignored - skip the code */
+		while (**format != ']')
+			(*format)++;
+		return;
+	}
+
+	set = TRUE;
+	(*format)++;
+	while (**format != ']' && **format != '\0') {
+		if (**format == '+')
+			set = TRUE;
+		else if (**format == '-')
+			set = FALSE;
+		else switch (**format) {
+		case 's':
+		case 'S':
+			*flags |= !set ? PRINT_FLAG_UNSET_LINE_START :
+				**format == 's' ? PRINT_FLAG_SET_LINE_START :
+				PRINT_FLAG_SET_LINE_START_IRSSI;
+			break;
+		case 't':
+			*flags |= set ? PRINT_FLAG_SET_TIMESTAMP :
+				PRINT_FLAG_UNSET_TIMESTAMP;
+			break;
+		case 'T':
+			*flags |= set ? PRINT_FLAG_SET_SERVERTAG :
+				PRINT_FLAG_UNSET_SERVERTAG;
+			break;
+		}
+
+		(*format)++;
+	}
+}",,,,
+bigvul_186579_vuln,BigVul,C,1,CWE-119,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-119"", ""severity"": ""MEDIUM"", ""vulnerable_lines"": [], ""root_cause"": ""CWE-119 (Memory Bounds Errors): Incorrect object lifecycle in WebAudio in Google Chrome prior to 71.0.3578.80 allowed a remote attacker to potentially exploit heap corruption via a crafted HTML page.""}","void RendererSchedulerImpl::OnShutdownTaskQueue(
+    const scoped_refptr<MainThreadTaskQueue>& task_queue) {
+  if (main_thread_only().was_shutdown)
+    return;
+
+  if (task_queue_throttler_)
+    task_queue_throttler_->ShutdownTaskQueue(task_queue.get());
+
+  if (task_runners_.erase(task_queue)) {
+    switch (task_queue->queue_class()) {
+       case MainThreadTaskQueue::QueueClass::kTimer:
+         task_queue->RemoveTaskObserver(
+             &main_thread_only().timer_task_cost_estimator);
+       case MainThreadTaskQueue::QueueClass::kLoading:
+         task_queue->RemoveTaskObserver(
+             &main_thread_only().loading_task_cost_estimator);
+       default:
+         break;
+     }
+  }
+}",,,,
+bigvul_4451_benign,BigVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","static void destroy_phar_data(void *pDest) /* {{{ */
+{
+	phar_archive_data *phar_data = *(phar_archive_data **) pDest;
+	TSRMLS_FETCH();
+
+	if (PHAR_GLOBALS->request_ends) {
+		/* first, iterate over the manifest and close all PHAR_TMP entry fp handles,
+		this prevents unnecessary unfreed stream resources */
+		zend_hash_apply(&(phar_data->manifest), phar_tmpclose_apply TSRMLS_CC);
+		destroy_phar_data_only(pDest);
+		return;
+	}
+
+	zend_hash_apply_with_argument(&(PHAR_GLOBALS->phar_alias_map), phar_unalias_apply, phar_data TSRMLS_CC);
+
+	if (--phar_data->refcount < 0) {
+		phar_destroy_phar_data(phar_data TSRMLS_CC);
+	}
+}
+/* }}}*/",,,,
+bigvul_186625_vuln,BigVul,C,1,CWE-OTHER,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-OTHER"", ""severity"": ""MEDIUM"", ""vulnerable_lines"": [9], ""root_cause"": ""A security-relevant flaw exists in the control or data flow of this function.""}","void RenderViewImpl::NavigateBackForwardSoon(int offset) {
+   history_navigation_virtual_time_pauser_ =
+       RenderThreadImpl::current()
+           ->GetWebMainThreadScheduler()
+           ->CreateWebScopedVirtualTimePauser(
+               ""NavigateBackForwardSoon"",
+               blink::WebScopedVirtualTimePauser::VirtualTaskDuration::kInstant);
+   history_navigation_virtual_time_pauser_.PauseVirtualTime();
+  Send(new ViewHostMsg_GoToEntryAtOffset(GetRoutingID(), offset));
+ }",,,,
+diversevul_117556,DiverseVul,C++,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","FileIo::FileIo(const std::wstring& wpath)
+        : p_(new Impl(wpath))
+    {
+    }",,,,
+bigvul_178539_vuln,BigVul,C++,1,CWE-416,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-416"", ""severity"": ""MEDIUM"", ""vulnerable_lines"": [3], ""root_cause"": ""CWE-416 (Use After Free / Double Free): A resource is used after it was freed or is freed more than once.""}","static size_t TrimTrailingSpaces ( char * firstChar, size_t origLen )
+ {
+	if ( origLen == 0 ) return 0;
+ 
+ 	char * lastChar  = firstChar + origLen - 1;
+ 	if ( (*lastChar != ' ') && (*lastChar != 0) ) return origLen;	// Nothing to do.
+	
+	while ( (firstChar <= lastChar) && ((*lastChar == ' ') || (*lastChar == 0)) ) --lastChar;
+	
+	XMP_Assert ( (lastChar == firstChar-1) ||
+				 ((lastChar >= firstChar) && (*lastChar != ' ') && (*lastChar != 0)) );
+	
+	size_t newLen = (size_t)((lastChar+1) - firstChar);
+	XMP_Assert ( newLen <= origLen );
+
+	if ( newLen < origLen ) {
+		++lastChar;
+		*lastChar = 0;
+	}
+
+	return newLen;
+
+}	// TrimTrailingSpaces",,,,
+diversevul_152913,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","static double mp_date(_cimg_math_parser& mp) {
+        const unsigned int
+          siz_out = (unsigned int)mp.opcode[2],
+          siz_arg1 = (unsigned int)mp.opcode[4],
+          siz_arg2 = (unsigned int)mp.opcode[6];
+        double *ptr_out = &_mp_arg(1) + (siz_out?1:0);
+        const double
+          *ptr_arg1 = siz_arg1==~0U?0:&_mp_arg(3) + (siz_arg1?1:0),
+          *ptr_arg2 = siz_arg2==~0U?0:&_mp_arg(5) + 1;
+
+        if (!ptr_arg2) { // No filename specified
+          if (!siz_arg1) return cimg::date((unsigned int)*ptr_arg1);
+          if (siz_arg1==~0U) for (unsigned int k = 0; k<siz_out; ++k) ptr_out[k] = k;
+          else for (unsigned int k = 0; k<siz_out; ++k) ptr_out[k] = ptr_arg1[k];
+          cimg::date(ptr_out,siz_out);
+          return cimg::type<double>::nan();
+        }
+
+        // Filename specified.
+        CImg<charT> ss(siz_arg2 + 1);
+        cimg_forX(ss,i) ss[i] = (char)ptr_arg2[i];
+        ss.back() = 0;
+        if (!siz_arg1) return cimg::fdate(ss,(unsigned int)*ptr_arg1);
+        for (unsigned int k = 0; k<siz_out; ++k) ptr_out[k] = ptr_arg1[k];
+        cimg::fdate(ss,ptr_out,siz_out);
+        return cimg::type<double>::nan();",,,,
+bigvul_43397_benign,BigVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","int ping_init_sock(struct sock *sk)
+{
+	struct net *net = sock_net(sk);
+	kgid_t group = current_egid();
+	struct group_info *group_info;
+	int i, j, count;
+	kgid_t low, high;
+	int ret = 0;
+
+	if (sk->sk_family == AF_INET6)
+		sk->sk_ipv6only = 1;
+
+	inet_get_ping_group_range_net(net, &low, &high);
+	if (gid_lte(low, group) && gid_lte(group, high))
+		return 0;
+
+	group_info = get_current_groups();
+	count = group_info->ngroups;
+	for (i = 0; i < group_info->nblocks; i++) {
+		int cp_count = min_t(int, NGROUPS_PER_BLOCK, count);
+		for (j = 0; j < cp_count; j++) {
+			kgid_t gid = group_info->blocks[i][j];
+			if (gid_lte(low, gid) && gid_lte(gid, high))
+				goto out_release_group;
+		}
+
+		count -= cp_count;
+	}
+
+	ret = -EACCES;
+
+out_release_group:
+	put_group_info(group_info);
+	return ret;
+}",,,,
+bigvul_183814_vuln,BigVul,C,1,CWE-20,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-20"", ""severity"": ""HIGH"", ""vulnerable_lines"": [2, 3, 4], ""root_cause"": ""CWE-20 (Improper Input Validation): Externally supplied input is used without sufficient validation.""}","RTCSessionDescriptionRequestSuccededTask(MockWebRTCPeerConnectionHandler* object, const WebKit::WebRTCSessionDescriptionRequest& request, const WebKit::WebRTCSessionDescriptionDescriptor& result)
+        : MethodTask<MockWebRTCPeerConnectionHandler>(object)
+        , m_request(request)
+        , m_result(result)
+    {
+    }",,,,
+bigvul_184091_vuln,BigVul,C,1,CWE-190,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-190"", ""severity"": ""CRITICAL"", ""vulnerable_lines"": [2], ""root_cause"": ""CWE-190 (Numeric Errors): An arithmetic operation on a size, count or index can overflow, wrap around or divide by zero.""}","InputMethodLibrary* CrosLibrary::GetInputMethodLibrary() {
+  return input_method_lib_.GetDefaultImpl(use_stub_impl_);
+}",,,,
+diversevul_31153,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","static int compat_table_info(const struct xt_table_info *info,
+			     struct xt_table_info *newinfo)
+{
+	struct ip6t_entry *iter;
+	void *loc_cpu_entry;
+	int ret;
+
+	if (!newinfo || !info)
+		return -EINVAL;
+
+	/* we dont care about newinfo->entries[] */
+	memcpy(newinfo, info, offsetof(struct xt_table_info, entries));
+	newinfo->initial_entries = 0;
+	loc_cpu_entry = info->entries[raw_smp_processor_id()];
+	xt_compat_init_offsets(AF_INET6, info->number);
+	xt_entry_foreach(iter, loc_cpu_entry, info->size) {
+		ret = compat_calc_entry(iter, info, loc_cpu_entry, newinfo);
+		if (ret != 0)
+			return ret;
+	}
+	return 0;
+}",,,,
+bigvul_187078_vuln,BigVul,C,1,CWE-190,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-190"", ""severity"": ""MEDIUM"", ""vulnerable_lines"": [15, 16], ""root_cause"": ""CWE-190 (Numeric Errors): An arithmetic operation on a size, count or index can overflow, wrap around or divide by zero.""}","void MediaStreamDispatcherHost::DoGenerateStream(
+    int32_t page_request_id,
+    const StreamControls& controls,
+    bool user_gesture,
+    GenerateStreamCallback callback,
+    MediaDeviceSaltAndOrigin salt_and_origin) {
+  DCHECK_CURRENTLY_ON(BrowserThread::IO);
+  if (!MediaStreamManager::IsOriginAllowed(render_process_id_,
+                                           salt_and_origin.origin)) {
+    std::move(callback).Run(MEDIA_DEVICE_INVALID_SECURITY_ORIGIN, std::string(),
+                            MediaStreamDevices(), MediaStreamDevices());
+    return;
+   }
+ 
+   media_stream_manager_->GenerateStream(
+      render_process_id_, render_frame_id_, page_request_id, controls,
+      std::move(salt_and_origin), user_gesture, std::move(callback),
+       base::BindRepeating(&MediaStreamDispatcherHost::OnDeviceStopped,
+                           weak_factory_.GetWeakPtr()),
+       base::BindRepeating(&MediaStreamDispatcherHost::OnDeviceChanged,
+                          weak_factory_.GetWeakPtr()));
+}",,,,
+bigvul_178545_vuln,BigVul,C++,1,CWE-OTHER,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-OTHER"", ""severity"": ""MEDIUM"", ""vulnerable_lines"": [22, 25], ""root_cause"": ""A security-relevant flaw exists in the control or data flow of this function. Relevant calls: sprintf@L13, sprintf_cat@L15.""}","GahpServer::Reaper(Service *,int pid,int status)
+{
+	/* This should be much better.... for now, if our Gahp Server
+	   goes away for any reason, we EXCEPT. */
+
+	GahpServer *dead_server = NULL;
+	GahpServer *next_server = NULL;
+
+	GahpServersById.startIterations();
+	while ( GahpServersById.iterate( next_server ) != 0 ) {
+		if ( pid == next_server->m_gahp_pid ) {
+			dead_server = next_server;
+			break;
+		}
+	}
+
+	std::string buf;
+
+	sprintf( buf, ""Gahp Server (pid=%d) "", pid );
+
+	if( WIFSIGNALED(status) ) {
+		sprintf_cat( buf, ""died due to %s"", 
+			daemonCore->GetExceptionString(status) );
+	} else {
+		sprintf_cat( buf, ""exited with status %d"", WEXITSTATUS(status) );
+	}
+ 
+        if ( dead_server ) {
+                sprintf_cat( buf, "" unexpectedly"" );
+               EXCEPT( buf.c_str() );
+        } else {
+                sprintf_cat( buf, ""\n"" );
+               dprintf( D_ALWAYS, buf.c_str() );
+        }
+ }",,,,
+diversevul_205046,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","static void io_poll_req_insert(struct io_kiocb *req)
+{
+	struct io_ring_ctx *ctx = req->ctx;
+	struct hlist_head *list;
+
+	list = &ctx->cancel_hash[hash_long(req->user_data, ctx->cancel_hash_bits)];
+	hlist_add_head(&req->hash_node, list);",,,,
+bigvul_160073_benign,BigVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","void BackendImpl::OnWrite(int32_t bytes) {
+  OnRead(bytes);
+}",,,,
+cvefixes_250870969666241,CVEfixes,Python,1,CWE-74,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-74"", ""severity"": ""CRITICAL"", ""vulnerable_lines"": [11, 12, 13, 14, 15, 16, 17, 18], ""root_cause"": ""CWE-74 (Injection): Untrusted input is placed into a command, query, script or markup without neutralization.""}","def job_list(request, client_id, project_name):
+    """"""
+    get job list of project from one client
+    :param request: request object
+    :param client_id: client id
+    :param project_name: project name
+    :return: list of jobs
+    """"""
+    if request.method == 'GET':
+        client = Client.objects.get(id=client_id)
+        scrapyd = get_scrapyd(client)
+        try:
+            result = scrapyd.list_jobs(project_name)
+            jobs = []
+            statuses = ['pending', 'running', 'finished']
+            for status in statuses:
+                for job in result.get(status):
+                    job['status'] = status
+                    jobs.append(job)
+            return JsonResponse(jobs)
+        except ConnectionError:
+            return JsonResponse({'message': 'Connect Error'}, status=500)",,,,
+diversevul_5945,DiverseVul,C,1,CWE-200,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-200"", ""severity"": ""MEDIUM"", ""vulnerable_lines"": [], ""root_cause"": ""CWE-200 (Information Exposure): Sensitive information can be exposed to a party that should not see it.""}","static bool syn_check_config(const char *cfgstring, char **reason)
+{
+	tcmu_dbg(""syn check config\n"");
+	if (strcmp(cfgstring, ""syn/null"")) {
+		asprintf(reason, ""invalid option"");
+		return false;
+	}
+	return true;
+}",,,,
+bigvul_179586_vuln,BigVul,C,1,CWE-190,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-190"", ""severity"": ""MEDIUM"", ""vulnerable_lines"": [], ""root_cause"": ""CWE-190 (Numeric Errors): An arithmetic operation on a size, count or index can overflow, wrap around or divide by zero.""}","QTN2QT(QTNode *in)
+{
+	TSQuery		out;
+	int			len;
+	int			sumlen = 0,
+				nnode = 0;
+ 	QTN2QTState state;
+ 
+ 	cntsize(in, &sumlen, &nnode);
+ 	len = COMPUTESIZE(nnode, sumlen);
+ 
+ 	out = (TSQuery) palloc0(len);
+	SET_VARSIZE(out, len);
+	out->size = nnode;
+
+	state.curitem = GETQUERY(out);
+	state.operand = state.curoperand = GETOPERAND(out);
+
+	fillQT(&state, in);
+	return out;
+}",,,,
+diversevul_6963,DiverseVul,C,1,CWE-310,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-310"", ""severity"": ""MEDIUM"", ""vulnerable_lines"": [], ""root_cause"": ""CWE-310 (Cryptography and Credentials): Cryptographic operations or credentials are handled weakly or incorrectly. Relevant calls: memset@L23, free@L42.""}","static int spawn_https_helper_openssl(const char *host, unsigned port)
+{
+	char *allocated = NULL;
+	char *servername;
+	int sp[2];
+	int pid;
+	IF_FEATURE_WGET_HTTPS(volatile int child_failed = 0;)
+
+	if (socketpair(AF_UNIX, SOCK_STREAM, 0, sp) != 0)
+		/* Kernel can have AF_UNIX support disabled */
+		bb_simple_perror_msg_and_die(""socketpair"");
+
+	if (!strchr(host, ':'))
+		host = allocated = xasprintf(""%s:%u"", host, port);
+	servername = xstrdup(host);
+	strrchr(servername, ':')[0] = '\0';
+
+	fflush_all();
+	pid = xvfork();
+	if (pid == 0) {
+		/* Child */
+		char *argv[8];
+
+		close(sp[0]);
+		xmove_fd(sp[1], 0);
+		xdup2(0, 1);
+		/*
+		 * openssl s_client -quiet -connect www.kernel.org:443 2>/dev/null
+		 * It prints some debug stuff on stderr, don't know how to suppress it.
+		 * Work around by dev-nulling stderr. We lose all error messages :(
+		 */
+		xmove_fd(2, 3);
+		xopen(""/dev/null"", O_RDWR);
+		memset(&argv, 0, sizeof(argv));
+		argv[0] = (char*)""openssl"";
+		argv[1] = (char*)""s_client"";
+		argv[2] = (char*)""-quiet"";
+		argv[3] = (char*)""-connect"";
+		argv[4] = (char*)host;
+		/*
+		 * Per RFC 6066 Section 3, the only permitted values in the
+		 * TLS server_name (SNI) field are FQDNs (DNS hostnames).
+		 * IPv4 and IPv6 addresses, port numbers are not allowed.
+		 */
+		if (!is_ip_address(servername)) {
+			argv[5] = (char*)""-servername"";
+			argv[6] = (char*)servername;
+		}
+
+		BB_EXECVP(argv[0], argv);
+		xmove_fd(3, 2);
+# if ENABLE_FEATURE_WGET_HTTPS
+		child_failed = 1;
+		xfunc_die();
+# else
+		bb_pe",,,,
+diversevul_269443,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","bit_write_sentinel (Bit_Chain *dat, unsigned char sentinel[16])
+{
+  int i;
+
+  for (i = 0; i < 16; i++)
+    bit_write_RC (dat, sentinel[i]);
+}",,,,
+diversevul_312797,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","int TS_TST_INFO_set_serial(TS_TST_INFO *a, ASN1_INTEGER *serial)
+	{
+	ASN1_INTEGER *new_serial;
+
+	if (a->serial == serial)
+		return 1;
+	new_serial = ASN1_INTEGER_dup(serial);
+	if (new_serial == NULL)
+		{
+		TSerr(TS_F_TS_TST_INFO_SET_SERIAL, ERR_R_MALLOC_FAILURE);
+		return 0;
+		}
+	ASN1_INTEGER_free(a->serial);
+	a->serial = new_serial;
+	return 1;
+	}",,,,
+bigvul_132185_benign,BigVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","NavigationState* RenderFrameImpl::CreateNavigationStateFromPending() {
+  if (!pending_navigation_params_->common_params.url.SchemeIs(
+          url::kJavaScriptScheme)) {
+    return NavigationStateImpl::CreateBrowserInitiated(
+        pending_navigation_params_->common_params,
+        pending_navigation_params_->start_params,
+        pending_navigation_params_->request_params);
+  }
+  return NavigationStateImpl::CreateContentInitiated();
+}",,,,
+diversevul_263037,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","int get_common_dir_noenv(struct strbuf *sb, const char *gitdir)
+{
+	struct strbuf data = STRBUF_INIT;
+	struct strbuf path = STRBUF_INIT;
+	int ret = 0;
+
+	strbuf_addf(&path, ""%s/commondir"", gitdir);
+	if (file_exists(path.buf)) {
+		if (strbuf_read_file(&data, path.buf, 0) <= 0)
+			die_errno(_(""failed to read %s""), path.buf);
+		while (data.len && (data.buf[data.len - 1] == '\n' ||
+				    data.buf[data.len - 1] == '\r'))
+			data.len--;
+		data.buf[data.len] = '\0';
+		strbuf_reset(&path);
+		if (!is_absolute_path(data.buf))
+			strbuf_addf(&path, ""%s/"", gitdir);
+		strbuf_addbuf(&path, &data);
+		strbuf_add_real_path(sb, path.buf);
+		ret = 1;
+	} else {
+		strbuf_addstr(sb, gitdir);
+	}
+
+	strbuf_release(&data);
+	strbuf_release(&path);
+	return ret;
+}",,,,
+diversevul_395,DiverseVul,C,1,CWE-200,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-200"", ""severity"": ""MEDIUM"", ""vulnerable_lines"": [], ""root_cause"": ""CWE-200 (Information Exposure): Sensitive information can be exposed to a party that should not see it. Relevant calls: g_error_free@L27, nm_dbus_settings_system_new@L30.""}","nm_connection_list_new (GType def_type)
+{
+	NMConnectionList *list;
+	DBusGConnection *dbus_connection;
+	GError *error = NULL;
+
+	list = g_object_new (NM_TYPE_CONNECTION_LIST, NULL);
+	if (!list)
+		return NULL;
+
+	/* load GUI */
+	list->gui = glade_xml_new (GLADEDIR ""/nm-connection-editor.glade"", ""NMConnectionList"", NULL);
+	if (!list->gui) {
+		g_warning (""Could not load Glade file for connection list"");
+		goto error;
+	}
+
+	gtk_window_set_default_icon_name (""preferences-system-network"");
+
+	list->icon_theme = gtk_icon_theme_get_for_screen (gdk_screen_get_default ());
+
+	/* Load icons */
+	ICON_LOAD(list->wired_icon, ""nm-device-wired"");
+	ICON_LOAD(list->wireless_icon, ""nm-device-wireless"");
+	ICON_LOAD(list->wwan_icon, ""nm-device-wwan"");
+	ICON_LOAD(list->vpn_icon, ""nm-vpn-standalone-lock"");
+	ICON_LOAD(list->unknown_icon, ""nm-no-connection"");
+
+	list->client = gconf_client_get_default ();
+	if (!list->client)
+		goto error;
+
+	dbus_connection = dbus_g_bus_get (DBUS_BUS_SYSTEM, &error);
+	if (error) {
+		g_warning (""Could not connect to the system bus: %s"", error->message);
+		g_error_free (error);
+		goto error;
+	}
+
+	list->system_settings = nm_dbus_settings_system_new (dbus_connection);
+	dbus_g_connection_unref (dbus_connection);
+	g_signal_connect (list->system_settings, ""new-connection"",
+				   G_CALLBACK (connection_added),
+				   list);
+
+	list->gconf_settings = nma_gconf_settings_new ();
+	g_signal_connect (list->gconf_settings, ""new-connection"",
+				   G_CALLBACK (connection_added),
+				   list",,,,
+diversevul_178265,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","bool tr_variantDictRemove(tr_variant* dict, tr_quark const key)
+{
+    bool removed = false;
+    int const i = dictIndexOf(dict, key);
+
+    if (i >= 0)
+    {
+        int const last = dict->val.l.count - 1;
+
+        tr_variantFree(&dict->val.l.vals[i]);
+
+        if (i != last)
+        {
+            dict->val.l.vals[i] = dict->val.l.vals[last];
+        }
+
+        --dict->val.l.count;
+
+        removed = true;
+    }
+
+    return removed;
+}",,,,
+bigvul_100828_benign,BigVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","static const char* FindFirstNonLWS(const char* begin, const char* end) {
+  for (const char* cur = begin; cur != end; ++cur) {
+    if (!HttpUtil::IsLWS(*cur))
+      return cur;
+  }
+  return end;  // Not found.
+}",,,,
+bigvul_66142_benign,BigVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","int saa7164_bus_setup(struct saa7164_dev *dev)
+{
+	struct tmComResBusInfo *b	= &dev->bus;
+
+	mutex_init(&b->lock);
+
+	b->Type			= TYPE_BUS_PCIe;
+	b->m_wMaxReqSize	= SAA_DEVICE_MAXREQUESTSIZE;
+
+	b->m_pdwSetRing		= (u8 __iomem *)(dev->bmmio +
+		((u32)dev->busdesc.CommandRing));
+
+	b->m_dwSizeSetRing	= SAA_DEVICE_BUFFERBLOCKSIZE;
+
+	b->m_pdwGetRing		= (u8 __iomem *)(dev->bmmio +
+		((u32)dev->busdesc.ResponseRing));
+
+	b->m_dwSizeGetRing	= SAA_DEVICE_BUFFERBLOCKSIZE;
+
+	b->m_dwSetWritePos	= ((u32)dev->intfdesc.BARLocation) +
+		(2 * sizeof(u64));
+	b->m_dwSetReadPos	= b->m_dwSetWritePos + (1 * sizeof(u32));
+
+	b->m_dwGetWritePos	= b->m_dwSetWritePos + (2 * sizeof(u32));
+	b->m_dwGetReadPos	= b->m_dwSetWritePos + (3 * sizeof(u32));
+
+	return 0;
+}",,,,
+cvefixes_252863600737393,CVEfixes,C,1,CWE-310,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-310"", ""severity"": ""MEDIUM"", ""vulnerable_lines"": [1, 3], ""root_cause"": ""CWE-310 (Cryptography and Credentials): Cryptographic operations or credentials are handled weakly or incorrectly.""}","static JSON_INLINE size_t num_buckets(hashtable_t *hashtable)
+{
+    return primes[hashtable->num_buckets];
+}",,,,
+diversevul_191513,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","unsigned int irq_from_evtchn(evtchn_port_t evtchn)
+{
+	return get_evtchn_to_irq(evtchn);
+}",,,,
+cvefixes_192727513913324,CVEfixes,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","static void mongo_pass_digest( const char *user, const char *pass, char hex_digest[33] ) {
+    mongo_md5_state_t st;
+    mongo_md5_byte_t digest[16];
+
+    mongo_md5_init( &st );
+    mongo_md5_append( &st, ( const mongo_md5_byte_t * )user, ( int )strlen( user ) );
+    mongo_md5_append( &st, ( const mongo_md5_byte_t * )"":mongo:"", 7 );
+    mongo_md5_append( &st, ( const mongo_md5_byte_t * )pass, ( int )strlen( pass ) );
+    mongo_md5_finish( &st, digest );
+    digest2hex( digest, hex_digest );
+}",,,,
+bigvul_123288_benign,BigVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","gfx::Rect RenderWidgetHostViewGtk::GetBoundsInRootWindow() {
+  GtkWidget* toplevel = gtk_widget_get_toplevel(view_.get());
+  if (!toplevel)
+    return gfx::Rect();
+
+  GdkRectangle frame_extents;
+  GdkWindow* gdk_window = gtk_widget_get_window(toplevel);
+  if (!gdk_window)
+    return gfx::Rect();
+
+  gdk_window_get_frame_extents(gdk_window, &frame_extents);
+  return gfx::Rect(frame_extents.x, frame_extents.y,
+                   frame_extents.width, frame_extents.height);
+}",,,,
+diversevul_33785,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","usage(void)
+{
+	fprintf(stderr, ""usage: %s %s\n"", pname, usage_str);
+	exit(1);
+}",,,,
+diversevul_18709,DiverseVul,C,1,CWE-22,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-22"", ""severity"": ""HIGH"", ""vulnerable_lines"": [], ""root_cause"": ""CWE-22 (Path Traversal): A file path built from external input is not restricted to the intended location. Relevant calls: t_strdup_printf@L7.""}","create_jwt_token_fields(const char *algo, time_t exp, time_t iat, time_t nbf,
+			ARRAY_TYPE(oauth2_field) *fields)
+{
+	const struct oauth2_field *field;
+	buffer_t *tokenbuf = t_buffer_create(64);
+
+	base64url_encode_str(
+		t_strdup_printf(""{\""alg\"":\""%s\"",\""typ\"":\""JWT\""}"", algo),
+		tokenbuf);
+	buffer_append(tokenbuf, ""."", 1);
+
+	string_t *bodybuf = t_str_new(64);
+	str_append_c(bodybuf, '{');
+	if (exp > 0) {
+		append_key_value(bodybuf, ""exp"", dec2str(exp), FALSE);
+	}
+	if (iat > 0) {
+		if (exp > 0)
+			str_append_c(bodybuf, ',');
+		append_key_value(bodybuf, ""iat"", dec2str(iat), FALSE);
+	}
+	if (nbf > 0) {
+		if (exp > 0 || iat > 0)
+			str_append_c(bodybuf, ',');
+		append_key_value(bodybuf, ""nbf"", dec2str(nbf), FALSE);
+	}
+	array_foreach(fields, field) {
+		if (str_data(bodybuf)[bodybuf->used-1] != '{')
+			str_append_c(bodybuf, ',');
+		append_key_value(bodybuf, field->name, field->value, TRUE);
+	}
+	str_append_c(bodybuf, '}');
+	base64url_encode_str(str_c(bodybuf), tokenbuf);
+
+	return tokenbuf;
+}",,,,
+bigvul_126405_benign,BigVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","void BrowserWindowGtk::OnMainWindowDestroy(GtkWidget* widget) {
+  extension_keybinding_registry_.reset();
+
+  MessageLoop::current()->PostTask(
+      FROM_HERE, base::Bind(&base::DeletePointer<BrowserWindowGtk>, this));
+}",,,,
+diversevul_202,DiverseVul,C,1,CWE-190,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-190"", ""severity"": ""MEDIUM"", ""vulnerable_lines"": [], ""root_cause"": ""CWE-190 (Numeric Errors): An arithmetic operation on a size, count or index can overflow, wrap around or divide by zero. Relevant calls: jas_malloc@L6, strcpy@L9.""}","char *jas_strdup(const char *s)
+{
+	int n;
+	char *p;
+	n = strlen(s) + 1;
+	if (!(p = jas_malloc(n * sizeof(char)))) {
+		return 0;
+	}
+	strcpy(p, s);
+	return p;
+}",,,,
+diversevul_169729,DiverseVul,C++,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","__execlists_update_reg_state(const struct intel_context *ce,
+			     const struct intel_engine_cs *engine)
+{
+	struct intel_ring *ring = ce->ring;
+	u32 *regs = ce->lrc_reg_state;
+
+	GEM_BUG_ON(!intel_ring_offset_valid(ring, ring->head));
+	GEM_BUG_ON(!intel_ring_offset_valid(ring, ring->tail));
+
+	regs[CTX_RING_BUFFER_START] = i915_ggtt_offset(ring->vma);
+	regs[CTX_RING_HEAD] = ring->head;
+	regs[CTX_RING_TAIL] = ring->tail;
+
+	/* RPCS */
+	if (engine->class == RENDER_CLASS) {
+		regs[CTX_R_PWR_CLK_STATE] =
+			intel_sseu_make_rpcs(engine->i915, &ce->sseu);
+
+		i915_oa_init_reg_state(ce, engine);
+	}
+}",,,,
+diversevul_270550,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","GF_Err strk_Size(GF_Box *s)
+{
+	GF_Err e;
+	GF_SubTrackBox *ptr = (GF_SubTrackBox *)s;
+
+	if (ptr->info) {
+		e = gf_isom_box_size((GF_Box *)ptr->info);
+		if (e) return e;
+		ptr->size += ptr->info->size;
+	}
+	return GF_OK;",,,,
+diversevul_157681,DiverseVul,C++,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","ConnectionManagerImpl::generateListenerStats(const std::string& prefix, Stats::Scope& scope) {
+  return {CONN_MAN_LISTENER_STATS(POOL_COUNTER_PREFIX(scope, prefix))};
+}",,,,
+diversevul_125888,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","read_colormap (tga_source_ptr sinfo, int cmaplen, int mapentrysize)
+/* Read the colormap from a Targa file */
+{
+  int i;
+
+  /* Presently only handles 24-bit BGR format */
+  if (mapentrysize != 24)
+    ERREXIT(sinfo->cinfo, JERR_TGA_BADCMAP);
+
+  for (i = 0; i < cmaplen; i++) {
+    sinfo->colormap[2][i] = (JSAMPLE) read_byte(sinfo);
+    sinfo->colormap[1][i] = (JSAMPLE) read_byte(sinfo);
+    sinfo->colormap[0][i] = (JSAMPLE) read_byte(sinfo);
+  }
+}",,,,
+diversevul_314261,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","CAMLexport value caml_input_value_from_malloc(char * data, intnat ofs)
+{
+  uint32_t magic;
+  value obj;
+
+  intern_input = (unsigned char *) data;
+  intern_src = intern_input + ofs;
+  intern_input_malloced = 1;
+  magic = read32u();
+  if (magic != Intext_magic_number)
+    caml_failwith(""input_value_from_malloc: bad object"");
+  intern_src += 4;  /* Skip block_len */
+  obj = input_val_from_block();
+  /* Free the input */
+  caml_stat_free(intern_input);
+  return obj;
+}",,,,
+diversevul_36339,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","static inline int kvm_iommu_map_guest(struct kvm *kvm)
+{
+	return -ENODEV;
+}",,,,
+diversevul_46959,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","cmsBool  FileClose(cmsIOHANDLER* iohandler)
+{
+    if (fclose((FILE*) iohandler ->stream) != 0) return FALSE;
+    _cmsFree(iohandler ->ContextID, iohandler);
+    return TRUE;
+}",,,,
+cvefixes_187278938115537,CVEfixes,C,1,CWE-264,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-264"", ""severity"": ""HIGH"", ""vulnerable_lines"": [5, 6], ""root_cause"": ""CWE-264 (Access Control Errors): A permission, authentication or authorization check is missing or incorrect.""}","uint32_t virtio_config_readb(VirtIODevice *vdev, uint32_t addr)
+{
+    VirtioDeviceClass *k = VIRTIO_DEVICE_GET_CLASS(vdev);
+    uint8_t val;
+
+    k->get_config(vdev, vdev->config);
+
+    if (addr > (vdev->config_len - sizeof(val)))
+        return (uint32_t)-1;
+
+    val = ldub_p(vdev->config + addr);
+    return val;
+}",,,,
+bigvul_28771_benign,BigVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","int kvm_hv_vapic_msr_write(struct kvm_vcpu *vcpu, u32 reg, u64 data)
+{
+	struct kvm_lapic *apic = vcpu->arch.apic;
+
+	if (!kvm_vcpu_has_lapic(vcpu))
+		return 1;
+
+	/* if this is ICR write vector before command */
+	if (reg == APIC_ICR)
+		apic_reg_write(apic, APIC_ICR2, (u32)(data >> 32));
+	return apic_reg_write(apic, reg, (u32)data);
+}",,,,
+bigvul_120669_benign,BigVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","void Element::synchronizeAllAttributes() const
+{
+    if (!elementData())
+        return;
+    if (elementData()->m_styleAttributeIsDirty) {
+        ASSERT(isStyledElement());
+        static_cast<const StyledElement*>(this)->synchronizeStyleAttributeInternal();
+    }
+    if (elementData()->m_animatedSVGAttributesAreDirty) {
+        ASSERT(isSVGElement());
+        toSVGElement(this)->synchronizeAnimatedSVGAttribute(anyQName());
+    }
+}",,,,
+bigvul_50357_benign,BigVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","int ocfs2_acl_chmod(struct inode *inode, struct buffer_head *bh)
+{
+	struct ocfs2_super *osb = OCFS2_SB(inode->i_sb);
+	struct posix_acl *acl;
+	int ret;
+
+	if (S_ISLNK(inode->i_mode))
+		return -EOPNOTSUPP;
+
+	if (!(osb->s_mount_opt & OCFS2_MOUNT_POSIX_ACL))
+		return 0;
+
+	acl = ocfs2_get_acl_nolock(inode, ACL_TYPE_ACCESS, bh);
+	if (IS_ERR(acl) || !acl)
+		return PTR_ERR(acl);
+	ret = __posix_acl_chmod(&acl, GFP_KERNEL, inode->i_mode);
+	if (ret)
+		return ret;
+	ret = ocfs2_set_acl(NULL, inode, NULL, ACL_TYPE_ACCESS,
+			    acl, NULL, NULL);
+	posix_acl_release(acl);
+	return ret;
+}",,,,
+diversevul_120835,DiverseVul,C++,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","template<typename tp, typename tf, typename tc, typename to>
+    CImg<T>& draw_object3d(LibBoard::Board& board,
+                           const float x0, const float y0, const float z0,
+                           const CImg<tp>& vertices, const CImgList<tf>& primitives,
+                           const CImgList<tc>& colors, const CImg<to>& opacities,
+                           const unsigned int render_type=4,
+                           const bool is_double_sided=false, const float focale=700,
+                           const float lightx=0, const float lighty=0, const float lightz=-5e8,
+                           const float specular_lightness=0.2f, const float specular_shininess=0.1f) {
+      return draw_object3d(board,x0,y0,z0,vertices,primitives,colors,opacities,render_type,
+                           is_double_sided,focale,lightx,lighty,lightz,
+                           specular_lightness,specular_shininess,CImg<floatT>::empty());",,,,
+diversevul_5715,DiverseVul,C,1,CWE-119,"{""is_vulnerable"": true, ""cwe_id"": ""CWE-119"", ""severity"": ""MEDIUM"", ""vulnerable_lines"": [], ""root_cause"": ""CWE-119 (Memory Bounds Errors): Memory is read or written outside the bounds of a buffer or array because a size or index is not validated.""}","arch_get_unmapped_area_topdown(struct file *filp, const unsigned long addr0,
+			  const unsigned long len, const unsigned long pgoff,
+			  const unsigned long flags)
+{
+	struct vm_area_struct *vma;
+	struct mm_struct *mm = current->mm;
+	unsigned long addr = addr0;
+	int do_color_align, last_mmap;
+	struct vm_unmapped_area_info info;
+
+#ifdef CONFIG_64BIT
+	/* This should only ever run for 32-bit processes.  */
+	BUG_ON(!test_thread_flag(TIF_32BIT));
+#endif
+
+	/* requested length too big for entire address space */
+	if (len > TASK_SIZE)
+		return -ENOMEM;
+
+	do_color_align = 0;
+	if (filp || (flags & MAP_SHARED))
+		do_color_align = 1;
+	last_mmap = GET_LAST_MMAP(filp);
+
+	if (flags & MAP_FIXED) {
+		if ((flags & MAP_SHARED) && last_mmap &&
+		    (addr - shared_align_offset(last_mmap, pgoff))
+			& (SHM_COLOUR - 1))
+			return -EINVAL;
+		goto found_addr;
+	}
+
+	/* requesting a specific address */
+	if (addr) {
+		if (do_color_align && last_mmap)
+			addr = COLOR_ALIGN(addr, last_mmap, pgoff);
+		else
+			addr = PAGE_ALIGN(addr);
+		vma = find_vma(mm, addr);
+		if (TASK_SIZE - len >= addr &&
+		    (!vma || addr + len <= vma->vm_start))
+			goto found_addr;
+	}
+
+	info.flags = VM_UNMAPPED_AREA_TOPDOWN;
+	info.length = len;
+	info.low_limit = PAGE_SIZE;
+	info.high_limit = mm->mmap_base;
+	info.align_mask = last_mmap ? (PAGE_MASK & (SHM_COLOUR - 1)) : 0;
+	info.align_offset = shared_align_offset(last_mmap, pgoff);
+	addr = vm_unmapped_area(&info);
+	if (!(addr & ~PAGE_MASK))
+		goto found_addr;
+	VM_BUG_ON(addr != -E",,,,
+diversevul_134847,DiverseVul,C,0,NONE,"{""is_vulnerable"": false, ""cwe_id"": ""NONE"", ""severity"": ""NONE"", ""vulnerable_lines"": [], ""root_cause"": ""No security vulnerability detected.""}","void DecimalQuantity::divideBy(const DecNum& divisor, UErrorCode& status) {
+    if (isInfinite() || isZero() || isNaN()) {
+        return;
+    }
+    // Convert to DecNum, multiply, and convert back.
+    DecNum decnum;
+    toDecNum(decnum, status);
+    if (U_FAILURE(status)) { return; }
+    decnum.divideBy(divisor, status);
+    if (U_FAILURE(status)) { return; }
+    setToDecNum(decnum, status);
+}",,,,
